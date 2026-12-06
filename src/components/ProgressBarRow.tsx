@@ -13,7 +13,7 @@ export default function ProgressBarRow({
   return (
     <div>
       <div className="flex items-center justify-between text-xs">
-        <span className="font-semibold uppercase tracking-wide text-foreground">{label}</span>
+        <span className="text-[11.5px] font-medium text-foreground">{label}</span>
         <span className="text-muted tabular-nums">
           {count} ({pct}%)
         </span>

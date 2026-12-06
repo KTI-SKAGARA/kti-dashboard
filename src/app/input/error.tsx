@@ -9,7 +9,7 @@ export default function InputError({
 }) {
   return (
     <div className="mx-auto max-w-2xl px-4 py-16 text-center">
-      <h2 className="font-display text-lg font-extrabold uppercase tracking-tight text-foreground">
+      <h2 className="text-[17px] font-semibold text-foreground">
         Gagal memuat form input
       </h2>
       <p className="mt-2 max-w-md text-sm font-medium text-muted">

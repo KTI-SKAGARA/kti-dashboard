@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import Navbar from "@/components/Navbar";
+import AppShell from "@/components/AppShell";
 import ThemeProvider from "@/components/ThemeProvider";
 import SWRegister from "@/components/SWRegister";
 import { AttendanceDataProvider } from "@/hooks/useAttendanceData";
@@ -35,7 +35,7 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap"
           rel="stylesheet"
         />
       </head>
@@ -43,10 +43,7 @@ export default function RootLayout({
         <ThemeProvider>
           <SWRegister />
           <AttendanceDataProvider>
-            <Navbar />
-            <main className="mx-auto max-w-7xl px-4 py-6 pb-24 sm:px-6 md:pb-6 lg:px-8">
-              {children}
-            </main>
+            <AppShell>{children}</AppShell>
           </AttendanceDataProvider>
         </ThemeProvider>
       </body>

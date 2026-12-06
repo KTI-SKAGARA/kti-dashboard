@@ -203,16 +203,16 @@ export default function AttendanceCalendar({
     <div className="space-y-4">
       {/* Calendar Header & Controls */}
       <div className="card p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-border pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
           <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-accent/40 bg-accent/15 text-accent">
+            <div className="flex h-9 w-9 items-center justify-center border border-accent/40 bg-accent/10 text-accent">
               <CalendarIcon className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-accent">
+              <p className="eyebrow text-accent">
                 Kalender Pertemuan &amp; Presensi
               </p>
-              <h2 className="font-display text-xl font-extrabold uppercase tracking-tight text-foreground">
+              <h2 className="text-xl font-semibold text-foreground">
                 {monthLabel}
               </h2>
             </div>
@@ -222,7 +222,7 @@ export default function AttendanceCalendar({
             <button
               type="button"
               onClick={jumpToToday}
-              className="btn btn-ghost min-h-[44px] px-3 py-1.5 text-xs font-bold text-accent"
+              className="btn btn-ghost min-h-[44px] px-3 py-1.5 text-xs font-semibold text-accent"
               title="Lompat ke hari ini"
             >
               Hari Ini
@@ -247,7 +247,7 @@ export default function AttendanceCalendar({
         </div>
 
         {/* Days of week header */}
-        <div className="mt-4 grid grid-cols-7 gap-1 text-center text-xs font-bold uppercase tracking-wider text-muted">
+        <div className="mt-4 grid grid-cols-7 gap-1 text-center text-[11.5px] font-medium text-muted">
           {DAYS_OF_WEEK.map((d, i) => (
             <div
               key={d}
@@ -272,9 +272,9 @@ export default function AttendanceCalendar({
                 key={`${cell.dateKey}-${idx}`}
                 type="button"
                 onClick={() => onSelectDate(cell.dateKey)}
-                className={`relative flex min-h-[68px] flex-col justify-between rounded-xl border-2 p-1.5 text-left transition-all sm:min-h-[76px] sm:p-2 ${
+                className={`relative flex min-h-[68px] flex-col justify-between rounded-xl border p-1.5 text-left transition-colors sm:min-h-[76px] sm:p-2 ${
                   isSelected
-                    ? "border-accent bg-accent/20 ring-2 ring-accent text-foreground font-extrabold"
+                    ? "border-accent bg-accent/20 ring-1 ring-accent text-foreground font-semibold"
                     : hasMeeting
                     ? "border-accent/40 bg-surface hover:border-accent hover:bg-accent/5"
                     : cell.isCurrentMonth
@@ -285,13 +285,13 @@ export default function AttendanceCalendar({
                 {/* Day header */}
                 <div className="flex items-center justify-between">
                   <span
-                    className={`text-xs font-display tabular-nums ${
+                    className={`text-xs tabular-nums ${
                       isToday
-                        ? "flex h-5 w-5 items-center justify-center rounded-full bg-accent font-bold text-white"
+                        ? "flex h-5 w-5 items-center justify-center rounded-full bg-accent font-semibold text-on-accent"
                         : isSelected
-                        ? "font-extrabold text-accent"
+                        ? "font-semibold text-accent"
                         : hasMeeting
-                        ? "font-bold text-foreground"
+                        ? "font-semibold text-foreground"
                         : "text-muted"
                     }`}
                   >
@@ -299,14 +299,14 @@ export default function AttendanceCalendar({
                   </span>
 
                   {hasMeeting && (
-                    <span className="flex h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-surface" />
+                    <span className="flex h-2 w-2 rounded-full bg-present ring-1 ring-surface" />
                   )}
                 </div>
 
                 {/* Meeting content badge */}
                 {hasMeeting ? (
                   <div className="mt-1">
-                    <span className="inline-block truncate rounded-md bg-emerald-500/15 px-1 py-0.5 text-[9px] font-bold text-emerald-700 dark:text-emerald-300 sm:text-[10px]">
+                    <span className="inline-block truncate rounded-md bg-present/15 px-1 py-0.5 text-[9px] font-semibold text-present sm:text-[10px]">
                       {hadirCount} Hadir
                     </span>
                   </div>
@@ -319,14 +319,14 @@ export default function AttendanceCalendar({
         </div>
 
         {/* Legend */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t-2 border-border pt-3 text-xs text-muted">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 text-xs text-muted">
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1.5 font-medium">
-              <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+              <span className="h-2.5 w-2.5 rounded-full bg-present" />
               Ada Pertemuan / Presensi
             </span>
             <span className="flex items-center gap-1.5 font-medium">
-              <span className="h-2.5 w-2.5 rounded-full border-2 border-accent bg-accent/20" />
+              <span className="h-2.5 w-2.5 rounded-full border border-accent bg-accent/20" />
               Tanggal Terpilih
             </span>
           </div>
@@ -340,12 +340,12 @@ export default function AttendanceCalendar({
       {/* Selected Date Inspector Card */}
       {selectedDate && (
         <div className="card p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-border pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-accent">
+              <p className="eyebrow text-accent">
                 Detail Presensi Tanggal Terpilih
               </p>
-              <h3 className="font-display text-lg font-extrabold uppercase text-foreground">
+              <h3 className="text-lg font-semibold text-foreground">
                 {formatTanggalIndo(selectedDate)} ({selectedDate})
               </h3>
             </div>
@@ -354,7 +354,7 @@ export default function AttendanceCalendar({
               <button
                 type="button"
                 onClick={() => onSelectDate("")}
-                className="btn btn-ghost min-h-[44px] px-3 py-1.5 text-xs font-bold"
+                className="btn btn-ghost min-h-[44px] px-3 py-1.5 text-xs font-semibold"
               >
                 Tutup Pilihan
               </button>
@@ -362,7 +362,7 @@ export default function AttendanceCalendar({
                 <button
                   type="button"
                   onClick={onOpenTableMode}
-                  className="btn btn-primary min-h-[44px] px-3 py-1.5 text-xs font-bold"
+                  className="btn btn-primary min-h-[44px] px-3 py-1.5 text-xs font-semibold"
                 >
                   <ArrowRight className="h-3.5 w-3.5" />
                   Buka di Mode Tabel
@@ -373,49 +373,29 @@ export default function AttendanceCalendar({
 
           {selectedSummary ? (
             <div className="mt-4 space-y-4">
-              {/* Stat badges */}
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
-                <div className="rounded-xl border-2 border-border bg-surface-2 p-3 text-center">
-                  <p className="text-[10px] font-bold uppercase text-muted">Total Siswa</p>
-                  <p className="font-display text-lg font-extrabold text-foreground tabular-nums">
-                    {selectedSummary.total}
-                  </p>
-                </div>
-                <div className="rounded-xl border-2 border-emerald-500/30 bg-emerald-500/10 p-3 text-center">
-                  <p className="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
-                    Hadir
-                  </p>
-                  <p className="font-display text-lg font-extrabold text-emerald-600 dark:text-emerald-300 tabular-nums">
-                    {selectedSummary.hadir}
-                  </p>
-                </div>
-                <div className="rounded-xl border-2 border-amber-500/30 bg-amber-500/10 p-3 text-center">
-                  <p className="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-300">
-                    Sakit
-                  </p>
-                  <p className="font-display text-lg font-extrabold text-amber-600 dark:text-amber-300 tabular-nums">
-                    {selectedSummary.sakit}
-                  </p>
-                </div>
-                <div className="rounded-xl border-2 border-accent/30 bg-accent/10 p-3 text-center">
-                  <p className="text-[10px] font-bold uppercase text-accent">Izin</p>
-                  <p className="font-display text-lg font-extrabold text-accent tabular-nums">
-                    {selectedSummary.izin}
-                  </p>
-                </div>
-                <div className="rounded-xl border-2 border-danger/30 bg-danger/10 p-3 text-center">
-                  <p className="text-[10px] font-bold uppercase text-danger">Alfa</p>
-                  <p className="font-display text-lg font-extrabold text-danger tabular-nums">
-                    {selectedSummary.alfa}
-                  </p>
-                </div>
-              </div>
+              {/* Ringkasan status: satu strip bergaris, bukan lima kotak */}
+              <dl className="grid grid-cols-5 divide-x divide-border border-y border-border">
+                {[
+                  { label: "Siswa", value: selectedSummary.total, tone: "text-foreground" },
+                  { label: "Hadir", value: selectedSummary.hadir, tone: "text-present" },
+                  { label: "Sakit", value: selectedSummary.sakit, tone: "text-warn" },
+                  { label: "Izin", value: selectedSummary.izin, tone: "text-accent" },
+                  { label: "Alfa", value: selectedSummary.alfa, tone: "text-danger" },
+                ].map((cell) => (
+                  <div key={cell.label} className="px-1 py-2.5 text-center">
+                    <dt className="eyebrow">{cell.label}</dt>
+                    <dd className={`num mt-0.5 text-base font-semibold ${cell.tone}`}>
+                      {cell.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
 
               {/* Cash & Gen banner */}
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-border bg-surface-2 p-3 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 text-xs">
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-foreground">Total Kas Masuk:</span>
-                  <span className="font-display text-base font-extrabold text-accent">
+                  <span className="font-semibold text-foreground">Total Kas Masuk:</span>
+                  <span className="text-base font-semibold text-accent">
                     {formatRupiah(selectedSummary.kas)}
                   </span>
                 </div>
@@ -425,7 +405,7 @@ export default function AttendanceCalendar({
                   {selectedSummary.gens.map((g) => (
                     <span
                       key={g}
-                      className={`badge font-bold ${getGenBadgeColor(g)} px-2 py-0.5`}
+                      className={`badge font-semibold ${getGenBadgeColor(g)} px-2 py-0.5`}
                     >
                       GEN {g}
                     </span>
@@ -434,7 +414,7 @@ export default function AttendanceCalendar({
               </div>
 
               {/* Student list preview */}
-              <div className="overflow-x-auto rounded-xl border-2 border-border">
+              <div className="overflow-x-auto rounded-xl border border-border">
                 <table className="data-table">
                   <thead>
                     <tr>
@@ -458,9 +438,9 @@ export default function AttendanceCalendar({
                           <span
                             className={`badge ${
                               r.statusAbsen === "Hadir"
-                                ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300"
+                                ? "bg-present/15 text-present"
                                 : r.statusAbsen === "Sakit"
-                                ? "bg-amber-500/15 text-amber-600 dark:text-amber-300"
+                                ? "bg-warn/15 text-warn"
                                 : r.statusAbsen === "Izin"
                                 ? "bg-accent/15 text-accent"
                                 : "bg-danger/15 text-danger"
@@ -473,7 +453,7 @@ export default function AttendanceCalendar({
                           {r.nominalKas > 0 ? formatRupiah(r.nominalKas) : "—"}
                         </td>
                         <td>
-                          <span className={`badge font-bold ${getGenBadgeColor(r._gen)}`}>
+                          <span className={`badge font-semibold ${getGenBadgeColor(r._gen)}`}>
                             GEN {r._gen}
                           </span>
                         </td>

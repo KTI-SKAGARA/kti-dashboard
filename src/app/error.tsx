@@ -9,7 +9,7 @@ export default function GlobalError({
 }) {
   return (
     <div className="flex min-h-[50vh] flex-col items-center justify-center px-4 text-center">
-      <h2 className="font-display text-lg font-extrabold uppercase tracking-tight text-foreground">
+      <h2 className="text-[17px] font-semibold text-foreground">
         Terjadi kesalahan
       </h2>
       <p className="mt-2 max-w-md text-sm font-medium text-muted">

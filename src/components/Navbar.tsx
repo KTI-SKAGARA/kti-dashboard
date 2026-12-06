@@ -5,9 +5,11 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { getAppConfig } from "@/app/actions/attendance";
-import { getCurrentUser } from "@/app/actions/auth";
-import { APP_NAME, SCHOOL_NAME, ORG_NAME } from "@/lib/constants";
+import { useUserRole } from "@/hooks/useUserRole";
+import { ORG_NAME, SCHOOL_NAME } from "@/lib/constants";
+import { ROLE_HINT, ROLE_LABEL, canManageUsers, toRole } from "@/lib/roles";
 import ChangePasswordModal from "@/components/ChangePasswordModal";
+import Sheet from "@/components/ui/Sheet";
 import {
   LogOut,
   PlusCircle,
@@ -17,20 +19,20 @@ import {
   Moon,
   Monitor,
   CalendarDays,
-  FlaskConical,
   KeyRound,
   Wallet,
-  Coins,
+  ChevronDown,
 } from "lucide-react";
 
 export default function Navbar() {
   const pathname = usePathname();
   const { theme, setTheme } = useTheme();
+  const role = useUserRole();
   const [mounted, setMounted] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [mockMode, setMockMode] = useState(false);
   const [changePwOpen, setChangePwOpen] = useState(false);
-  const [userRole, setUserRole] = useState<string>("viewer");
+  const [accountOpen, setAccountOpen] = useState(false);
 
   useEffect(() => {
     setMounted(true); // eslint-disable-line react-hooks/set-state-in-effect
@@ -38,16 +40,13 @@ export default function Navbar() {
 
   useEffect(() => {
     let cancelled = false;
-    getAppConfig().then((res) => {
-      if (!cancelled && res.success && res.data) {
-        setMockMode(res.data.mockMode);
-      }
-    });
-    getCurrentUser().then((user) => {
-      if (!cancelled && user) {
-        setUserRole(user.role);
-      }
-    });
+    getAppConfig()
+      .then((res) => {
+        if (!cancelled && res.success && res.data) {
+          setMockMode(res.data.mockMode);
+        }
+      })
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
@@ -74,129 +73,129 @@ export default function Navbar() {
 
   const isLoginPage = pathname === "/login";
 
-  const allNavLinks = [
+  // Navigasi bawah: empat tujuan yang dipakai harian. Panel admin & keluar
+  // pindah ke menu akun supaya jempol tidak perlu menjangkau 6 tab.
+  const bottomLinks = [
     { href: "/", label: "Dashboard", icon: LayoutDashboard },
     { href: "/input", label: "Input", icon: PlusCircle },
     { href: "/finance", label: "Keuangan", icon: Wallet },
     { href: "/kalender", label: "Kalender", icon: CalendarDays },
-    { href: "/admin", label: "Admin", icon: Settings, adminOnly: true },
   ];
 
-  const navLinks = allNavLinks.filter(
-    (link) => !link.adminOnly || userRole === "admin" || userRole === "owner"
-  );
+  const desktopLinks = canManageUsers(role)
+    ? [...bottomLinks, { href: "/admin", label: "Admin", icon: Settings }]
+    : bottomLinks;
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
+  const roleLabel = role ? ROLE_LABEL[toRole(role)] : "";
+
   return (
     <>
       <header className="sticky top-0 z-30 border-b border-border bg-glass-bg backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          {/* Brand */}
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:h-16 sm:px-6 lg:px-8">
+          {/* Cap buku */}
           <Link
             href={isLoginPage ? "/login" : "/"}
-            className="flex items-center gap-2.5 transition-transform active:scale-95"
+            className="flex min-w-0 shrink items-center gap-2.5 transition-opacity hover:opacity-80 sm:gap-3"
           >
             <img
               src="/logo-kti.jpg"
-              alt={APP_NAME}
-              className="h-8 w-8 rounded-lg border-2 border-foreground/20 object-cover"
+              alt={ORG_NAME}
+              className="h-8 w-8 border border-border object-cover sm:h-9 sm:w-9"
             />
-            <span className="font-display text-sm font-extrabold uppercase tracking-tight text-foreground">
-              {ORG_NAME}
-            </span>
-            <span className="hidden text-[10px] font-semibold uppercase tracking-widest text-muted sm:inline">
-              {SCHOOL_NAME}
+            <span className="min-w-0 leading-none">
+              <span className="block truncate text-[11.5px] font-semibold tracking-[0.16em] text-foreground sm:text-[12px] sm:tracking-[0.18em]">
+                {ORG_NAME}
+              </span>
+              <span className="mt-1.5 hidden eyebrow text-muted sm:block">
+                {SCHOOL_NAME}
+              </span>
             </span>
           </Link>
 
           {!isLoginPage && (
             <>
               {/* Desktop nav */}
-              <nav className="hidden items-center gap-1.5 md:flex">
-                {navLinks.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className={`relative min-h-[44px] rounded-lg px-3 py-2 text-sm font-semibold uppercase tracking-wide transition-colors ${
-                      isActive(link.href)
-                        ? "text-accent bg-accent/8"
-                        : "text-muted hover:text-foreground"
-                    }`}
-                  >
-                    <span className="flex items-center gap-1.5">
-                      <link.icon className="h-4 w-4" />
+              <nav className="hidden items-stretch self-stretch md:flex">
+                {desktopLinks.map((link) => {
+                  const active = isActive(link.href);
+                  return (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      aria-current={active ? "page" : undefined}
+                      className={`relative flex items-center px-4 text-[13px] transition-colors ${
+                        active
+                          ? "font-medium text-foreground"
+                          : "text-muted hover:text-foreground"
+                      }`}
+                    >
                       {link.label}
-                    </span>
-                  </Link>
-                ))}
-
-                {/* Mode Simulasi badge */}
-                {mockMode && (
-                  <span
-                    className="badge border-amber-400/40 bg-amber-400/15 text-amber-600 dark:text-amber-300 font-bold"
-                    title="Google Sheets belum dikonfigurasi — data hanya tersimpan sementara di memori server dan hilang saat restart."
-                  >
-                    <FlaskConical className="h-3 w-3" />
-                    Mode Simulasi
-                  </span>
-                )}
-
-                {/* Theme toggle */}
-                <button
-                  onClick={cycleTheme}
-                  className="btn btn-ghost min-h-[44px] min-w-[44px] px-2.5 py-2"
-                  title="Ganti tema (Light / Dark / System)"
-                >
-                  <ThemeIcon className="h-4 w-4" />
-                </button>
-
-                {/* Ganti Password */}
-                <button
-                  onClick={() => setChangePwOpen(true)}
-                  className="btn btn-ghost min-h-[44px] px-2.5 py-2"
-                  title="Ganti password"
-                >
-                  <KeyRound className="h-4 w-4" />
-                </button>
-
-                {/* Logout Button */}
-                <button
-                  onClick={handleLogout}
-                  disabled={loggingOut}
-                  className="btn btn-ghost min-h-[44px] px-3 py-2 text-xs font-bold uppercase tracking-wider text-muted transition-colors hover:border-danger/30 hover:bg-danger/10 hover:!text-danger"
-                  title="Keluar dari sesi Admin"
-                >
-                  <LogOut className="h-4 w-4" />
-                  {loggingOut ? "Keluar..." : "Logout"}
-                </button>
+                      {active && (
+                        <span className="absolute inset-x-4 bottom-0 h-[2px] bg-accent" />
+                      )}
+                    </Link>
+                  );
+                })}
               </nav>
 
-              {/* Mobile Actions (top bar compact) */}
-              <div className="flex items-center gap-0.5 md:hidden">
-                {mockMode && (
+              <div className="flex items-center gap-1">
+                {roleLabel && (
                   <span
-                    className="badge border-amber-400/40 bg-amber-400/15 text-amber-600 dark:text-amber-300 font-bold px-2 py-1"
-                    title="Mode Simulasi — data hanya sementara di memori server."
+                    className="mr-1 hidden border border-border px-1.5 py-1 eyebrow text-muted sm:inline-block"
+                    title={ROLE_HINT[toRole(role)]}
                   >
-                    <FlaskConical className="h-3 w-3" />
+                    {roleLabel}
                   </span>
                 )}
+
+                {mockMode && (
+                  <span
+                    className="mr-1 hidden border border-warn/30 bg-warn/10 px-1.5 py-1 eyebrow text-warn lg:inline-block"
+                    title="Google Sheets belum dikonfigurasi — data hanya tersimpan sementara di memori server dan hilang saat restart."
+                  >
+                    Simulasi
+                  </span>
+                )}
+
                 <button
                   onClick={cycleTheme}
-                  className="btn btn-ghost min-h-[44px] min-w-[44px] px-2 py-2"
-                  title="Ganti tema"
+                  className="btn btn-ghost hidden min-h-[40px] min-w-[40px] px-2 md:inline-flex"
+                  title="Ganti tema (terang / gelap / sistem)"
                 >
-                  <ThemeIcon className="h-4 w-4" />
+                  <ThemeIcon className="h-[15px] w-[15px]" />
                 </button>
+
+                <button
+                  onClick={() => setChangePwOpen(true)}
+                  className="btn btn-ghost hidden min-h-[40px] min-w-[40px] px-2 lg:inline-flex"
+                  title="Ganti password"
+                >
+                  <KeyRound className="h-[15px] w-[15px]" />
+                </button>
+
                 <button
                   onClick={handleLogout}
                   disabled={loggingOut}
-                  className="btn btn-ghost min-h-[44px] min-w-[44px] px-2 py-2 text-muted hover:!text-danger"
-                  title="Logout"
+                  className="btn btn-ghost hidden min-h-[40px] px-2.5 text-[12.5px] hover:!text-danger md:inline-flex"
+                  title="Keluar dari sesi"
                 >
-                  <LogOut className="h-4 w-4" />
+                  <LogOut className="h-[15px] w-[15px]" />
+                  <span className="hidden lg:inline">
+                    {loggingOut ? "Keluar..." : "Keluar"}
+                  </span>
+                </button>
+
+                {/* Menu akun — HP */}
+                <button
+                  onClick={() => setAccountOpen(true)}
+                  className="flex min-h-[44px] items-center gap-1.5 border border-border px-2.5 text-[11px] font-medium text-foreground md:hidden"
+                  aria-haspopup="dialog"
+                >
+                  {roleLabel || "Akun"}
+                  <ChevronDown className="h-3.5 w-3.5 text-muted" strokeWidth={1.75} />
                 </button>
               </div>
             </>
@@ -204,32 +203,96 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* Mobile bottom navigation */}
+      {/* Navigasi bawah (HP) */}
       {!isLoginPage && (
-        <nav className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-border bg-glass-bg backdrop-blur-md pb-[env(safe-area-inset-bottom)] md:hidden">
-          <div
-            className="grid"
-            style={{ gridTemplateColumns: `repeat(${navLinks.length}, minmax(0, 1fr))` }}
-          >
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[9px] font-bold uppercase tracking-wide transition-colors ${
-                  isActive(link.href)
-                    ? "text-accent bg-accent/8"
-                    : "text-muted hover:text-foreground"
-                }`}
-              >
-                <link.icon className="h-5 w-5" />
-                {link.label}
-              </Link>
-            ))}
+        <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-glass-bg pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
+          <div className="grid grid-cols-4">
+            {bottomLinks.map((link) => {
+              const active = isActive(link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`relative flex min-h-[56px] flex-col items-center justify-center gap-1 text-[10.5px] transition-colors ${
+                    active ? "font-medium text-foreground" : "text-muted"
+                  }`}
+                >
+                  {active && (
+                    <span className="absolute inset-x-0 top-0 h-[2px] bg-accent" />
+                  )}
+                  <link.icon
+                    className={`h-[19px] w-[19px] ${active ? "text-accent" : ""}`}
+                    strokeWidth={1.75}
+                  />
+                  {link.label}
+                </Link>
+              );
+            })}
           </div>
         </nav>
       )}
 
-      {/* Ganti password modal */}
+      {/* Menu akun (HP) */}
+      <Sheet
+        open={accountOpen}
+        onClose={() => setAccountOpen(false)}
+        title="Akun"
+        description={
+          role
+            ? `${roleLabel} — ${ROLE_HINT[toRole(role)]}`
+            : "Memuat peran akun..."
+        }
+      >
+        <div className="divide-y divide-border border-y border-border">
+          {canManageUsers(role) && (
+            <Link
+              href="/admin"
+              onClick={() => setAccountOpen(false)}
+              className="flex min-h-[52px] items-center gap-3 px-1 text-[13px] text-foreground"
+            >
+              <Settings className="h-4 w-4 text-muted" strokeWidth={1.75} />
+              Panel admin
+            </Link>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setAccountOpen(false);
+              setChangePwOpen(true);
+            }}
+            className="flex min-h-[52px] w-full items-center gap-3 px-1 text-left text-[13px] text-foreground"
+          >
+            <KeyRound className="h-4 w-4 text-muted" strokeWidth={1.75} />
+            Ganti password
+          </button>
+          <button
+            type="button"
+            onClick={cycleTheme}
+            className="flex min-h-[52px] w-full items-center gap-3 px-1 text-left text-[13px] text-foreground"
+          >
+            <ThemeIcon className="h-4 w-4 text-muted" strokeWidth={1.75} />
+            Tema: {theme === "dark" ? "Gelap" : theme === "light" ? "Terang" : "Sistem"}
+          </button>
+          {mockMode && (
+            <div className="flex min-h-[52px] items-center gap-3 px-1 text-[12px] text-warn">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-warn" />
+              Mode simulasi — data hanya di memori server
+            </div>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={handleLogout}
+          disabled={loggingOut}
+          className="btn btn-secondary mt-4 min-h-[48px] w-full hover:!border-danger hover:!text-danger"
+        >
+          <LogOut className="h-4 w-4" strokeWidth={1.75} />
+          {loggingOut ? "Keluar..." : "Keluar"}
+        </button>
+      </Sheet>
+
       {changePwOpen && <ChangePasswordModal onClose={() => setChangePwOpen(false)} />}
     </>
   );

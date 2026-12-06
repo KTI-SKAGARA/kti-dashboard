@@ -65,10 +65,13 @@ export function getCurrentBulanTahun(): string {
 }
 
 /**
- * Normalize a student name: trim whitespace and convert to uppercase.
+ * Normalize a student name: rapikan spasi ganda + trim + uppercase.
+ * Penting: Google Sheets sering memuat spasi ganda di tengah nama
+ * ("MUHAMMAD FATHAN  ATHAYA") yang membuat satu siswa terhitung dua orang
+ * di rekap. Ratakan menjadi satu spasi.
  */
 export function normalizeName(nama: string): string {
-  return nama.trim().toUpperCase();
+  return nama.trim().replace(/\s+/g, " ").toUpperCase();
 }
 
 /**
@@ -157,47 +160,48 @@ export function tanggalToNumber(tanggal: string): number {
  * Distinct badge color theme per Generation/Angkatan.
  */
 const GEN_COLOR_PALETTES = [
+  // Warna identitas angkatan: versi pudar dari tinta, bukan pelangi Tailwind.
   {
     gen: "10",
-    badge: "border-sky-500/40 bg-sky-500/15 text-sky-700 dark:text-sky-300",
-    cardSelected: "border-sky-500 bg-sky-500/10 text-sky-700 dark:text-sky-300 ring-2 ring-sky-500/20",
-    dot: "bg-sky-500",
+    badge: "border-[#16213B]/25 bg-[#16213B]/10 text-[#16213B]",
+    cardSelected: "border-[#16213B] bg-[#16213B] text-[#F7F3E9]",
+    dot: "bg-[#16213B]",
   },
   {
     gen: "11",
-    badge: "border-purple-500/40 bg-purple-500/15 text-purple-700 dark:text-purple-300",
-    cardSelected: "border-purple-500 bg-purple-500/10 text-purple-700 dark:text-purple-300 ring-2 ring-purple-500/20",
-    dot: "bg-purple-500",
+    badge: "border-[#55643B]/25 bg-[#55643B]/10 text-[#55643B]",
+    cardSelected: "border-[#55643B] bg-[#55643B] text-[#F7F3E9]",
+    dot: "bg-[#55643B]",
   },
   {
     gen: "12",
-    badge: "border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-    cardSelected: "border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 ring-2 ring-emerald-500/20",
-    dot: "bg-emerald-500",
+    badge: "border-[#9C5A38]/25 bg-[#9C5A38]/10 text-[#9C5A38]",
+    cardSelected: "border-[#9C5A38] bg-[#9C5A38] text-[#F7F3E9]",
+    dot: "bg-[#9C5A38]",
   },
   {
     gen: "13",
-    badge: "border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300",
-    cardSelected: "border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-300 ring-2 ring-amber-500/20",
-    dot: "bg-amber-500",
+    badge: "border-[#8A6A2F]/25 bg-[#8A6A2F]/10 text-[#8A6A2F]",
+    cardSelected: "border-[#8A6A2F] bg-[#8A6A2F] text-[#F7F3E9]",
+    dot: "bg-[#8A6A2F]",
   },
   {
     gen: "14",
-    badge: "border-rose-500/40 bg-rose-500/15 text-rose-700 dark:text-rose-300",
-    cardSelected: "border-rose-500 bg-rose-500/10 text-rose-700 dark:text-rose-300 ring-2 ring-rose-500/20",
-    dot: "bg-rose-500",
+    badge: "border-[#6A4258]/25 bg-[#6A4258]/10 text-[#6A4258]",
+    cardSelected: "border-[#6A4258] bg-[#6A4258] text-[#F7F3E9]",
+    dot: "bg-[#6A4258]",
   },
   {
     gen: "15",
-    badge: "border-teal-500/40 bg-teal-500/15 text-teal-700 dark:text-teal-300",
-    cardSelected: "border-teal-500 bg-teal-500/10 text-teal-700 dark:text-teal-300 ring-2 ring-teal-500/20",
-    dot: "bg-teal-500",
+    badge: "border-[#35605B]/25 bg-[#35605B]/10 text-[#35605B]",
+    cardSelected: "border-[#35605B] bg-[#35605B] text-[#F7F3E9]",
+    dot: "bg-[#35605B]",
   },
   {
     gen: "16",
-    badge: "border-indigo-500/40 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300",
-    cardSelected: "border-indigo-500 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 ring-2 ring-indigo-500/20",
-    dot: "bg-indigo-500",
+    badge: "border-[#7C4034]/25 bg-[#7C4034]/10 text-[#7C4034]",
+    cardSelected: "border-[#7C4034] bg-[#7C4034] text-[#F7F3E9]",
+    dot: "bg-[#7C4034]",
   },
 ];
 
@@ -220,7 +224,7 @@ export function getGenCardSelectedStyle(gen: string): string {
     const idx = Math.abs(num) % GEN_COLOR_PALETTES.length;
     return GEN_COLOR_PALETTES[idx].cardSelected;
   }
-  return "border-accent bg-accent/10 text-accent font-extrabold ring-2 ring-accent/20";
+  return "border-accent bg-accent/10 text-accent";
 }
 
 // ---------------------------------------------------------------------------
@@ -228,22 +232,22 @@ export function getGenCardSelectedStyle(gen: string): string {
 // ---------------------------------------------------------------------------
 
 export const STATUS_BADGE_CLASSES: Record<string, string> = {
-  Hadir: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300",
-  Sakit: "bg-amber-500/15 text-amber-600 dark:text-amber-300",
+  Hadir: "bg-present/15 text-present",
+  Sakit: "bg-warn/15 text-warn",
   Izin: "bg-accent/15 text-accent",
   Alfa: "bg-danger/15 text-danger",
 };
 
 export const STATUS_DOT_CLASSES: Record<string, string> = {
-  Hadir: "bg-emerald-500",
-  Sakit: "bg-amber-400",
+  Hadir: "bg-present",
+  Sakit: "bg-warn",
   Izin: "bg-accent",
   Alfa: "bg-danger",
 };
 
 export const STATUS_PROGRESS_CLASSES: Record<string, string> = {
-  Hadir: "bg-emerald-500",
-  Sakit: "bg-amber-400",
+  Hadir: "bg-present",
+  Sakit: "bg-warn",
   Izin: "bg-accent",
   Alfa: "bg-danger",
 };

@@ -4,11 +4,12 @@ import { useState, useEffect, useCallback } from "react";
 import type { GenConfig } from "@/types/attendance";
 import { getGenList } from "@/app/actions/attendance";
 import { APP_NAME, TOAST_DURATION } from "@/lib/constants";
+import { useUserRole } from "@/hooks/useUserRole";
+import { canManageUsers } from "@/lib/roles";
 import {
   ArrowLeft,
-  Users,
-  GraduationCap,
   KeyRound,
+  ShieldAlert,
 } from "lucide-react";
 import Link from "next/link";
 import Toast from "@/components/Toast";
@@ -17,9 +18,12 @@ import UserManagement from "@/components/admin/UserManagement";
 import GenManagement from "@/components/admin/GenManagement";
 import StudentManagement from "@/components/admin/StudentManagement";
 import ClassPromotion from "@/components/admin/ClassPromotion";
+import DataHealthPanel from "@/components/admin/DataHealthPanel";
 
 export default function AdminPage() {
-  const [activeSection, setActiveSection] = useState<"user" | "gen" | "siswa" | "promosi">("user");
+  const role = useUserRole();
+  const owner = canManageUsers(role);
+  const [activeSection, setActiveSection] = useState<"user" | "gen" | "siswa" | "promosi" | "data">("user");
   const [gens, setGens] = useState<GenConfig[]>([]);
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState<{
@@ -43,6 +47,8 @@ export default function AdminPage() {
   }, []);
 
   useEffect(() => {
+    // Muat sekali saat halaman dibuka; setState terjadi setelah fetch selesai.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadGens();
   }, [loadGens]);
 
@@ -51,64 +57,81 @@ export default function AdminPage() {
     setTimeout(() => setToast(null), TOAST_DURATION);
   }, []);
 
-  return (
-    <div className="mx-auto max-w-2xl animate-page">
-      {/* Header */}
-      <div className="flex items-center justify-between border-b-2 border-border pb-5">
-        <div className="flex items-center gap-3">
-          <Link href="/" className="btn btn-secondary min-h-[44px] min-w-[44px] p-2" aria-label="Kembali ke dashboard">
-            <ArrowLeft className="h-4 w-4" />
+  // Peran sudah diketahui dan bukan owner — jangan tampilkan panelnya sama sekali.
+  if (role && !owner) {
+    return (
+      <div className="mx-auto max-w-2xl animate-page lg:max-w-4xl">
+        <div className="flex items-center gap-3 border-b border-border pb-5">
+          <Link
+            href="/"
+            className="btn btn-secondary min-h-[44px] min-w-[44px] p-2"
+            aria-label="Kembali ke dashboard"
+          >
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
           </Link>
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-accent">{APP_NAME}</p>
-            <h1 className="mt-0.5 font-display text-2xl font-extrabold uppercase tracking-tight text-foreground">
-              Admin <span className="text-accent">Panel</span>
+            <p className="eyebrow">{APP_NAME}</p>
+            <h1 className="mt-2 font-serif text-[28px] leading-[1.15] tracking-[-0.01em] text-foreground sm:text-[32px]">
+              Panel Admin
+            </h1>
+          </div>
+        </div>
+
+        <div className="mt-8 flex flex-col items-start gap-3 border-l-2 border-accent bg-accent/5 px-4 py-5">
+          <ShieldAlert className="h-5 w-5 text-accent" strokeWidth={1.75} />
+          <div>
+            <p className="text-[14px] font-medium text-foreground">
+              Halaman ini hanya untuk owner.
+            </p>
+            <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted">
+              Akun kamu berperan Admin: bisa input dan mengedit presensi serta kas,
+              tapi tidak bisa mengelola pengguna, menghapus data, atau mengubah
+              angkatan. Hubungi owner kalau perlu akses itu.
+            </p>
+          </div>
+          <Link href="/" className="btn btn-secondary mt-1">
+            Kembali ke dashboard
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-2xl animate-page lg:max-w-4xl">
+      {/* Header */}
+      <div className="flex items-center justify-between border-b border-border pb-5">
+        <div className="flex items-center gap-3">
+          <Link href="/" className="btn btn-secondary min-h-[44px] min-w-[44px] p-2" aria-label="Kembali ke dashboard">
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
+          </Link>
+          <div>
+            <p className="eyebrow">{APP_NAME}</p>
+            <h1 className="mt-2 font-serif text-[28px] leading-[1.15] tracking-[-0.01em] text-foreground sm:text-[32px]">
+              Panel Admin
             </h1>
           </div>
         </div>
       </div>
 
       {/* Section tabs */}
-      <div className="mt-5 flex items-center gap-1 rounded-xl border-2 border-border bg-surface p-1">
+      <div className="tabs mt-5">
         {[
-          { key: "user" as const, label: "User", icon: Users },
-          { key: "gen" as const, label: "Gen", icon: GraduationCap },
-          { key: "siswa" as const, label: "Siswa", icon: Users },
-          { key: "promosi" as const, label: "Promosi", icon: GraduationCap },
+          { key: "user" as const, label: "User" },
+          { key: "gen" as const, label: "Gen" },
+          { key: "siswa" as const, label: "Siswa" },
+          { key: "promosi" as const, label: "Promosi" },
+          { key: "data" as const, label: "Kesehatan Data" },
         ].map((tab) => (
           <button
             key={tab.key}
+            type="button"
             onClick={() => setActiveSection(tab.key)}
-            className={`chip min-h-[44px] flex-1 text-xs ${activeSection === tab.key ? "chip-on" : ""}`}
+            className={`tab ${activeSection === tab.key ? "tab-on" : ""}`}
           >
-            <tab.icon className="h-3.5 w-3.5" />
             {tab.label}
           </button>
         ))}
-      </div>
-
-      {/* Ganti Password */}
-      <div className="card mt-5 p-6 sm:p-8">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <KeyRound className="h-4 w-4 text-accent" />
-            <div>
-              <h2 className="font-display text-sm font-bold uppercase tracking-wide text-foreground">
-                Ganti Password
-              </h2>
-              <p className="mt-0.5 text-xs font-medium text-muted">
-                Ubah password akun yang sedang login.
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={() => setChangePwOpen(true)}
-            className="btn btn-secondary min-h-[44px] px-4 py-2 text-sm"
-          >
-            <KeyRound className="h-4 w-4" />
-            Ganti Password
-          </button>
-        </div>
       </div>
 
       {/* Section Content */}
@@ -133,14 +156,33 @@ export default function AdminPage() {
         <ClassPromotion
           gens={gens}
           showToast={showToast}
-          onSwitchToSiswa={(gen) => {
+          onSwitchToSiswa={() => {
             setActiveSection("siswa");
           }}
         />
       )}
 
+      {activeSection === "data" && <DataHealthPanel />}
+
       {/* Toast */}
       {toast && <Toast type={toast.type} message={toast.message} />}
+
+      {/* Akun — aksi pribadi, ditaruh paling bawah */}
+      <div className="mt-6 flex items-center justify-between gap-3 border-t border-border pt-4">
+        <div className="min-w-0">
+          <h2 className="text-[13px] font-medium text-foreground">Ganti password</h2>
+          <p className="mt-0.5 text-[11.5px] text-muted">
+            Ubah password akun yang sedang login.
+          </p>
+        </div>
+        <button
+          onClick={() => setChangePwOpen(true)}
+          className="btn btn-secondary min-h-[44px] shrink-0 px-3"
+        >
+          <KeyRound className="h-4 w-4" strokeWidth={1.75} />
+          Ganti
+        </button>
+      </div>
 
       {/* Ganti password modal */}
       {changePwOpen && <ChangePasswordModal onClose={() => setChangePwOpen(false)} />}

@@ -106,16 +106,25 @@ export function useAttendanceData(): AttendanceDataContextValue {
 /**
  * Hook utama: fetch + cache records untuk daftar gen, digabung jadi TaggedRecord.
  * Memuat tiap gen sekali, lalu re-render otomatis saat data gen berubah.
+ *
+ * `defer` = true menunda fetch penuh sampai pemanggil benar-benar butuh
+ * (mis. tab Rekap/Kas di dashboard). Tab Kehadiran tidak perlu memuat semua
+ * gen ke client — ia memakai tabel terpaging + filter options dari server.
  */
-export function useTaggedRecords(gens: Gen[]): {
+export function useTaggedRecords(
+  gens: Gen[],
+  opts?: { defer?: boolean }
+): {
   records: TaggedRecord[];
   loading: boolean;
   refresh: (opts?: { force?: boolean }) => Promise<void>;
 } {
   const { getRecords, loadGen, cache, loadingGens } = useAttendanceData();
   const gensKey = gens.join(",");
+  const defer = opts?.defer ?? false;
 
   useEffect(() => {
+    if (defer) return;
     let cancelled = false;
     (async () => {
       await Promise.all(gens.map((g) => loadGen(g)));
@@ -125,7 +134,7 @@ export function useTaggedRecords(gens: Gen[]): {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gensKey, loadGen]);
+  }, [gensKey, loadGen, defer]);
 
   const records = useMemo(() => {
     const out: TaggedRecord[] = [];
@@ -144,7 +153,7 @@ export function useTaggedRecords(gens: Gen[]): {
     return out;
   }, [gens, getRecords]);
 
-  const loading = gens.length > 0 && gens.some((g) => !cache.has(g));
+  const loading = !defer && gens.length > 0 && gens.some((g) => !cache.has(g));
 
   const refresh = useCallback(
     async (opts?: { force?: boolean }) => {
@@ -153,7 +162,7 @@ export function useTaggedRecords(gens: Gen[]): {
     [gens, loadGen]
   );
 
-  const hasInflight = gens.some((g) => loadingGens.has(g));
+  const hasInflight = !defer && gens.some((g) => loadingGens.has(g));
 
   return { records, loading: loading || hasInflight, refresh };
 }

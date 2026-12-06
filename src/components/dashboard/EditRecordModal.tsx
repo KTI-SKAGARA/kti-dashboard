@@ -45,15 +45,15 @@ export default memo(function EditRecordModal({
   onCancel,
 }: EditRecordModalProps) {
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-0 sm:p-4 backdrop-blur-md animate-fade-in">
-      <div className="card w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 shadow-2xl pb-8 sm:pb-6 overflow-hidden">
+    <div className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-foreground/45 p-0 sm:items-center sm:p-4">
+      <div className="modal-panel card w-full max-w-md rounded-t-none p-5 pb-8 sm:rounded-none sm:p-6 sm:pb-6 overflow-hidden">
         {/* Mobile Drag Indicator Pill */}
-        <div className="mx-auto mb-2 h-1.5 w-12 rounded-full bg-border sm:hidden" />
+        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-border-strong sm:hidden" />
 
-        <h3 className="font-display text-lg font-extrabold uppercase tracking-tight text-foreground">
+        <h3 className="text-[17px] font-semibold text-foreground">
           Edit Data Absensi
         </h3>
-        <p className="mt-0.5 text-xs font-semibold uppercase tracking-wide text-muted">
+        <p className="mt-0.5 text-[12px] font-semibold text-muted">
           {record.nama} — Semula di Gen {record._gen}
         </p>
 
@@ -63,7 +63,7 @@ export default memo(function EditRecordModal({
             <label className="label !mb-1.5 flex items-center justify-between">
               <span>Generasi (Gen)</span>
               {editGen !== record._gen && (
-                <span className="text-[10px] font-bold text-accent">
+                <span className="text-[10px] font-semibold text-accent">
                   Akan dipindahkan ke Gen {editGen}
                 </span>
               )}
@@ -74,13 +74,13 @@ export default memo(function EditRecordModal({
                   key={g}
                   type="button"
                   onClick={() => onGenChange(g)}
-                  className={`flex flex-col items-center justify-center rounded-xl border-2 p-2 transition-all text-center ${
+                  className={`flex flex-col items-center justify-center rounded-sm border p-2 text-center transition-colors ${
                     editGen === g
                       ? getGenCardSelectedStyle(g)
                       : "border-border bg-surface-2 text-foreground font-semibold hover:bg-surface"
                   }`}
                 >
-                  <span className="text-xs font-display">Gen {g}</span>
+                  <span className="text-xs">Gen {g}</span>
                   <span className="text-[10px] text-muted">Angkatan {g}</span>
                 </button>
               ))}

@@ -160,3 +160,36 @@ export interface ApiResponse<T = unknown> {
   data?: T;
   error?: string;
 }
+
+// ---- Data health (read-only audit of the sheet) ----
+
+/** Satu temuan kualitas data. Semua read-only — tidak ada aksi tulis. */
+export interface DataHealthItem {
+  gen: Gen;
+  tanggal: string;
+  nama: string;
+  kelas: string;
+  detail: string;
+}
+
+export interface DataHealthGroup {
+  key: "duplicates" | "kasAnomalies" | "unknownClasses" | "missingRowId";
+  label: string;
+  description: string;
+  count: number;
+  items: DataHealthItem[]; // sampel, maksimal 12
+}
+
+export interface DataHealthStale {
+  gen: Gen;
+  lastTanggal: string; // DD/MM/YYYY
+  daysSince: number;
+}
+
+export interface DataHealthReport {
+  totalRecords: number;
+  totalStudents: number;
+  hasIssues: boolean;
+  groups: DataHealthGroup[];
+  stale: DataHealthStale[];
+}

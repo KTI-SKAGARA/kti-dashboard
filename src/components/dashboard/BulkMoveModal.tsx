@@ -25,14 +25,14 @@ export default memo(function BulkMoveModal({
   onCancel,
 }: BulkMoveModalProps) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/50 p-4">
-      <div className="card w-full max-w-md p-6 shadow-lg">
+    <div className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-foreground/50 p-0 sm:items-center sm:p-4">
+      <div className="modal-panel card w-full max-w-md border-t p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:border sm:p-6">
         <div className="flex items-start gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-accent/40 bg-accent/15">
-            <ArrowRightLeft className="h-4.5 w-4.5 text-accent" />
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-accent/40 bg-accent/15">
+            <ArrowRightLeft className="h-4 w-4 text-accent" strokeWidth={1.75} />
           </div>
           <div>
-            <h3 className="font-display text-base font-extrabold uppercase tracking-tight text-foreground">
+            <h3 className="text-[15px] font-semibold text-foreground">
               Pindah Gen ({count} Catatan)
             </h3>
             <p className="mt-0.5 text-xs font-medium text-muted">
@@ -50,13 +50,13 @@ export default memo(function BulkMoveModal({
                   key={g}
                   type="button"
                   onClick={() => onTargetChange(g)}
-                  className={`flex flex-col items-center justify-center rounded-xl border-2 p-2.5 transition-all text-center ${
+                  className={`flex flex-col items-center justify-center rounded-sm border p-2.5 text-center transition-colors ${
                     targetGen === g
                       ? getGenCardSelectedStyle(g)
                       : "border-border bg-surface-2 text-foreground font-semibold hover:bg-surface"
                   }`}
                 >
-                  <span className="text-sm font-display">Gen {g}</span>
+                  <span className="text-sm">Gen {g}</span>
                   <span className="text-[10px] text-muted">
                     Angkatan {g}
                   </span>
@@ -66,7 +66,7 @@ export default memo(function BulkMoveModal({
           </div>
 
           <p className="text-[11px] text-muted bg-surface-2 rounded-lg p-2.5 border border-border">
-            💡 Seluruh baris yang dipilih akan dipindahkan dari tab asal Google Sheets ke tab <strong>GEN {targetGen}</strong>.
+            Seluruh baris yang dipilih akan dipindahkan dari tab asal Google Sheets ke tab <strong>GEN {targetGen}</strong>.
           </p>
         </div>
 
@@ -81,7 +81,7 @@ export default memo(function BulkMoveModal({
           <button
             onClick={onConfirm}
             disabled={moving || !targetGen}
-            className="btn btn-primary min-h-[44px] px-4 py-2 text-sm font-bold"
+            className="btn btn-primary min-h-[44px] px-4 py-2 text-sm font-semibold"
           >
             {moving && <Loader2 className="h-4 w-4 animate-spin" />}
             {moving ? "Memindahkan..." : `Pindahkan ke Gen ${targetGen}`}

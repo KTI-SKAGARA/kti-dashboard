@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Pencil, Trash2, Loader2 } from "lucide-react";
+import { useUserRole } from "@/hooks/useUserRole";
+import { canDelete } from "@/lib/roles";
 import type { Expense } from "@/types/finance";
 import { formatRupiah } from "@/lib/utils";
 
@@ -13,6 +15,7 @@ interface Props {
 }
 
 export default function ExpenseTable({ expenses, loading, onEdit, onDelete }: Props) {
+  const bolehHapus = canDelete(useUserRole());
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const handleDelete = async (id: string) => {
@@ -59,16 +62,16 @@ export default function ExpenseTable({ expenses, loading, onEdit, onDelete }: Pr
                 </span>
               </td>
               <td className="max-w-[200px] truncate text-xs">{e.deskripsi}</td>
-              <td className="text-right font-mono text-xs font-semibold text-red-600">
+              <td className="text-right font-mono text-xs font-semibold text-danger">
                 {formatRupiah(e.nominal)}
               </td>
               <td>
                 <span className={`badge text-[10px] ${
                   e.status === "disetujui"
-                    ? "bg-emerald-100 text-emerald-700"
+                    ? "bg-present text-present"
                     : e.status === "ditolak"
-                    ? "bg-red-100 text-red-700"
-                    : "bg-amber-100 text-amber-700"
+                    ? "bg-danger/15 text-danger"
+                    : "bg-warn text-warn"
                 }`}>
                   {e.status}
                 </span>
@@ -82,18 +85,20 @@ export default function ExpenseTable({ expenses, loading, onEdit, onDelete }: Pr
                   >
                     <Pencil className="h-3.5 w-3.5 text-muted" />
                   </button>
+                  {bolehHapus && (
                   <button
                     onClick={() => handleDelete(e.id)}
                     disabled={deletingId === e.id}
-                    className="rounded p-1 hover:bg-red-50"
+                    className="rounded p-1 text-danger hover:bg-danger/10"
                     title="Hapus"
                   >
                     {deletingId === e.id ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin text-red-500" />
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-danger" />
                     ) : (
-                      <Trash2 className="h-3.5 w-3.5 text-red-500" />
+                      <Trash2 className="h-3.5 w-3.5 text-danger" />
                     )}
                   </button>
+                  )}
                 </div>
               </td>
             </tr>

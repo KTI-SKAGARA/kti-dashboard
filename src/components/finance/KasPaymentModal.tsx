@@ -102,17 +102,17 @@ function KasPaymentForm({
   };
 
   return (
-    <div className="relative flex max-h-[92vh] sm:max-h-[90vh] w-full max-w-md flex-col rounded-t-3xl sm:rounded-3xl border border-border/80 bg-surface p-5 sm:p-6 shadow-2xl overflow-y-auto pb-8 sm:pb-6">
+    <div className="modal-panel relative flex max-h-[92vh] w-full max-w-md flex-col rounded-t-none border border-border/80 bg-surface p-5 pb-8 sm:max-h-[90vh] sm:rounded-none sm:p-6 sm:pb-6 overflow-y-auto">
       {/* Mobile Drag Indicator Pill */}
-      <div className="mx-auto mb-2.5 h-1.5 w-12 rounded-full bg-border sm:hidden" />
+      <div className="mx-auto mb-2.5 h-1 w-10 rounded-full bg-border-strong sm:hidden" />
 
       <div className="flex items-center justify-between border-b border-border/70 pb-3 sm:pb-3.5">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-accent/30 bg-accent/10 text-accent shadow-xs">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-accent/30 bg-accent/10 text-accent">
             <Coins className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="font-display text-sm font-black uppercase tracking-wide text-foreground">
+            <h3 className="text-[13px] font-semibold text-foreground">
               {initialData?.rowId ? "Sesuaikan Kas Siswa" : "Catat Pembayaran Kas"}
             </h3>
             <p className="text-[11px] font-medium text-muted">
@@ -123,7 +123,7 @@ function KasPaymentForm({
         <button
           type="button"
           onClick={onClose}
-          className="flex h-8 w-8 items-center justify-center rounded-xl text-muted transition-colors hover:bg-surface-alt/80 hover:text-foreground active:scale-95"
+          className="flex h-8 w-8 items-center justify-center rounded-xl text-muted transition-colors hover:bg-surface-2/80 hover:text-foreground active:scale-95"
         >
           <X className="h-4 w-4" />
         </button>
@@ -146,10 +146,10 @@ function KasPaymentForm({
                 key={g}
                 type="button"
                 onClick={() => setGen(g)}
-                className={`inline-flex min-h-[38px] flex-1 items-center justify-center rounded-xl text-xs font-bold transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] ${
+                className={`inline-flex min-h-[38px] flex-1 items-center justify-center rounded-xl text-xs font-semibold transition-colors duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] ${
                   gen === g
-                    ? "bg-accent text-accent-foreground shadow-xs font-extrabold"
-                    : "bg-surface-alt/60 text-muted hover:text-foreground hover:bg-surface-2 border border-border/60"
+                    ? "bg-accent text-on-accent font-semibold"
+                    : "bg-surface-2/60 text-muted hover:text-foreground hover:bg-surface-2 border border-border/60"
                 }`}
               >
                 Gen {g}
@@ -165,7 +165,7 @@ function KasPaymentForm({
           </label>
           <input
             type="text"
-            className="input !h-10 text-xs uppercase font-semibold rounded-xl border-border/80 bg-surface focus:ring-2 focus:ring-accent/20"
+            className="input text-xs uppercase font-semibold"
             placeholder="Contoh: AHMAD MAULANA"
             value={nama}
             onChange={(e) => setNama(e.target.value)}
@@ -178,7 +178,7 @@ function KasPaymentForm({
           <label className="label text-xs">Kelas Siswa</label>
           <input
             type="text"
-            className="input !h-10 text-xs uppercase rounded-xl border-border/80 bg-surface focus:ring-2 focus:ring-accent/20"
+            className="input text-xs uppercase"
             placeholder="Contoh: XI TKJ 1"
             value={kelas}
             onChange={(e) => setKelas(e.target.value)}
@@ -235,10 +235,10 @@ function KasPaymentForm({
                 key={p.val}
                 type="button"
                 onClick={() => setNominal(String(p.val))}
-                className={`inline-flex min-h-[38px] items-center justify-center rounded-xl text-xs font-mono font-bold transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] ${
+                className={`inline-flex min-h-[38px] items-center justify-center rounded-xl text-xs font-mono font-semibold transition-colors duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] ${
                   numNominal === p.val
-                    ? "bg-accent text-accent-foreground shadow-xs"
-                    : "bg-surface-alt/60 text-muted hover:text-foreground hover:bg-surface-2 border border-border/60"
+                    ? "bg-accent text-on-accent"
+                    : "bg-surface-2/60 text-muted hover:text-foreground hover:bg-surface-2 border border-border/60"
                 }`}
               >
                 {p.label}
@@ -249,7 +249,7 @@ function KasPaymentForm({
             type="number"
             step="500"
             min="0"
-            className="input !h-11 font-mono font-black text-base tabular-nums rounded-xl border-border/80 bg-surface focus:ring-2 focus:ring-accent/20"
+            className="input !h-11 font-mono font-semibold text-base tabular-nums"
             value={nominal}
             onChange={(e) => setNominal(e.target.value)}
             placeholder="0"
@@ -258,34 +258,34 @@ function KasPaymentForm({
         </div>
 
         {/* Live Rollover Preview Box — Double-Bezel Alert */}
-        <div className="rounded-2xl border border-border/80 bg-surface-alt/40 p-3 text-xs">
-          <p className="font-bold text-foreground flex items-center gap-1.5">
+        <div className="rounded-2xl border border-border/80  p-3 text-xs">
+          <p className="font-semibold text-foreground flex items-center gap-1.5">
             <span>Simulasi Alihan Saldo:</span>
           </p>
           {numNominal === standardFee && (
-            <p className="mt-1 text-emerald-600 dark:text-emerald-400 font-medium">
-              ✅ Membayar pas Rp {formatRupiah(standardFee)} untuk pertemuan ini. Status Lunas.
+            <p className="mt-1 text-present font-medium">
+              Membayar pas Rp {formatRupiah(standardFee)} untuk pertemuan ini. Status Lunas.
             </p>
           )}
           {isSurplus && (
-            <div className="mt-1 text-amber-600 dark:text-amber-300 font-medium space-y-1">
+            <div className="mt-1 text-warn font-medium space-y-1">
               <p>
                 ⚡ Rp {formatRupiah(standardFee)} dipakai untuk pertemuan ini (Lunas).
               </p>
-              <p className="font-bold">
-                ⏩ Kelebihan <strong>{formatRupiah(surplusAmount)}</strong> otomatis dialihkan ke minggu selanjutnya
+              <p className="font-semibold">
+                Kelebihan <strong>{formatRupiah(surplusAmount)}</strong> otomatis dialihkan ke minggu selanjutnya
                 {weeksCovered > 0 ? ` (cukup untuk ${weeksCovered} minggu ke depan).` : "."}
               </p>
             </div>
           )}
           {numNominal === 0 && (
             <p className="mt-1 text-danger font-medium">
-              ⚠️ Nominal Rp 0 berarti siswa belum membayar kas di pertemuan ini (akan tercatat menunggak jika hadir).
+              Nominal Rp 0 berarti siswa belum membayar kas di pertemuan ini (akan tercatat menunggak jika hadir).
             </p>
           )}
           {numNominal > 0 && numNominal < standardFee && (
-            <p className="mt-1 text-amber-600 dark:text-amber-400 font-medium">
-              ⚠️ Bayar sebagian: kurang {formatRupiah(standardFee - numNominal)}.
+            <p className="mt-1 text-warn font-medium">
+              Bayar sebagian: kurang {formatRupiah(standardFee - numNominal)}.
             </p>
           )}
         </div>
@@ -296,14 +296,14 @@ function KasPaymentForm({
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="inline-flex min-h-[42px] items-center rounded-xl border border-border/80 bg-surface-alt/60 px-4 text-xs font-semibold text-foreground transition-all duration-200 hover:bg-surface-2 active:scale-[0.98]"
+            className="inline-flex min-h-[42px] items-center rounded-xl border border-border/80 bg-surface-2/60 px-4 text-xs font-semibold text-foreground transition-colors duration-200 hover:bg-surface-2"
           >
             Batal
           </button>
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-accent px-5 text-xs font-bold text-accent-foreground shadow-xs transition-all duration-200 hover:brightness-105 active:scale-[0.98]"
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-accent px-5 text-xs font-semibold text-on-accent transition-colors duration-200 hover:bg-accent-hover"
           >
             {submitting ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -322,7 +322,7 @@ export default function KasPaymentModal(props: Props) {
   if (!props.open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-0 sm:p-4 backdrop-blur-md animate-fade-in">
+    <div className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-foreground/45 p-0 sm:items-center sm:p-4">
       <KasPaymentForm
         key={`${props.initialData?.rowId || ""}-${props.initialData?.nama || ""}-${props.open}`}
         {...props}

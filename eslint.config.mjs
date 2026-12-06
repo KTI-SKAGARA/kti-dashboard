@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Aset skill lokal & berkas desain (bukan kode aplikasi)
+    ".agents/**",
+    "design/**",
   ]),
 ]);
 

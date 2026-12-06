@@ -1,7 +1,10 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import { requireAdmin } from "@/lib/supabase/auth-helpers";
+import {
+  requireAdmin,
+  requireOwner,
+} from "@/lib/supabase/auth-helpers";
 import type { ApiResponse, Gen } from "@/types/attendance";
 import type {
   ExpenseCategory,
@@ -82,7 +85,7 @@ export async function upsertExpenseCategory(
 }
 
 export async function deleteExpenseCategory(id: string): Promise<ApiResponse<void>> {
-  const auth = await requireAdmin();
+  const auth = await requireOwner();
   if (!auth.ok) return { success: false, error: auth.error };
 
   const supabase = await createClient();
@@ -220,7 +223,7 @@ export async function updateExpense(
 }
 
 export async function deleteExpense(id: string): Promise<ApiResponse<void>> {
-  const auth = await requireAdmin();
+  const auth = await requireOwner();
   if (!auth.ok) return { success: false, error: auth.error };
 
   const supabase = await createClient();
@@ -264,7 +267,7 @@ export async function upsertIncomeCategory(
 }
 
 export async function deleteIncomeCategory(id: string): Promise<ApiResponse<void>> {
-  const auth = await requireAdmin();
+  const auth = await requireOwner();
   if (!auth.ok) return { success: false, error: auth.error };
 
   const supabase = await createClient();
@@ -395,7 +398,7 @@ export async function updateIncome(
 }
 
 export async function deleteIncome(id: string): Promise<ApiResponse<void>> {
-  const auth = await requireAdmin();
+  const auth = await requireOwner();
   if (!auth.ok) return { success: false, error: auth.error };
 
   const supabase = await createClient();
@@ -476,7 +479,7 @@ export async function upsertBudget(
 }
 
 export async function deleteBudget(id: string): Promise<ApiResponse<void>> {
-  const auth = await requireAdmin();
+  const auth = await requireOwner();
   if (!auth.ok) return { success: false, error: auth.error };
 
   const supabase = await createClient();

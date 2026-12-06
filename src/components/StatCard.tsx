@@ -8,13 +8,13 @@ export default function StatCard({
   subtext?: string;
 }) {
   return (
-    <div className="rounded-xl border border-border/80 bg-surface p-3.5 shadow-2xs">
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">{label}</p>
-      <p className="mt-1 text-lg sm:text-xl font-bold tracking-tight text-foreground tabular-nums">
+    <div className="px-3 py-3">
+      <p className="eyebrow">{label}</p>
+      <p className="num mt-1 text-[19px] font-semibold leading-none text-foreground">
         {value}
       </p>
       {subtext && (
-        <p className="mt-0.5 text-[11px] font-medium text-muted">{subtext}</p>
+        <p className="mt-1.5 text-[10.5px] leading-snug text-muted">{subtext}</p>
       )}
     </div>
   );

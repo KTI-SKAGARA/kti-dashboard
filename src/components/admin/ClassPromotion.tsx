@@ -75,7 +75,7 @@ export default function ClassPromotion({ gens, showToast, onSwitchToSiswa }: Cla
     <div className="card mt-5 p-6 sm:p-8">
       <div className="flex items-center gap-2">
         <GraduationCap className="h-4 w-4 text-accent" />
-        <h2 className="font-display text-sm font-bold uppercase tracking-wide text-foreground">Promosi Kelas</h2>
+        <h2 className="text-[13px] font-semibold text-foreground">Promosi Kelas</h2>
       </div>
       <p className="mt-1 text-xs font-medium text-muted">
         Naikkan kelas seluruh siswa dalam satu angkatan. Hanya owner yang dapat mengakses fitur ini.
@@ -138,7 +138,7 @@ export default function ClassPromotion({ gens, showToast, onSwitchToSiswa }: Cla
                     <td className="text-muted tabular-nums">{i + 1}</td>
                     <td title={p.nama} className="max-w-[200px] truncate font-medium uppercase text-foreground">{p.nama}</td>
                     <td>
-                      <span className={`badge font-bold text-[10px] ${getGenBadgeColor(p.gen)}`}>
+                      <span className={`badge font-semibold text-[10px] ${getGenBadgeColor(p.gen)}`}>
                         {p.gen}
                       </span>
                     </td>

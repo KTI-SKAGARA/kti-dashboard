@@ -10,7 +10,13 @@ import {
   type DashboardStats,
   type StudentOption,
   type ApiResponse,
+  type DataHealthGroup,
+  type DataHealthItem,
+  type DataHealthReport,
+  type DataHealthStale,
   STATUS_ABSEN_OPTIONS,
+  SKAGARA_CLASSES,
+  KAS_RUTIN_DEFAULT,
 } from "@/types/attendance";
 import {
   fetchRecords,
@@ -26,9 +32,9 @@ import {
   markGenLulus,
   isGoogleSheetsConfigured,
 } from "@/lib/google-sheets";
-import { getBulanTahunFromDate, normalizeKelas, normalizeName } from "@/lib/utils";
+import { formatRupiah, getBulanTahunFromDate, normalizeKelas, normalizeName, tanggalToNumber } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/server";
-import { requireAdmin as requireAdminBase } from "@/lib/supabase/auth-helpers";
+import { requireAdmin as requireAdminBase, requireOwner as requireOwnerBase } from "@/lib/supabase/auth-helpers";
 
 // ---------------------------------------------------------------------------
 // Helper: cek apakah user adalah admin (untuk write actions)
@@ -36,6 +42,15 @@ import { requireAdmin as requireAdminBase } from "@/lib/supabase/auth-helpers";
 
 async function requireAdmin(): Promise<{ ok: boolean; error?: string }> {
   const result = await requireAdminBase();
+  return { ok: result.ok, error: result.error };
+}
+
+/**
+ * Hapus data & ubah struktur (angkatan) hanya untuk owner.
+ * Admin tetap bisa input dan edit catatan harian.
+ */
+async function requireOwner(): Promise<{ ok: boolean; error?: string }> {
+  const result = await requireOwnerBase();
   return { ok: result.ok, error: result.error };
 }
 
@@ -245,6 +260,51 @@ export async function getFilterOptions(
 }
 
 // ---------------------------------------------------------------------------
+// Read: merged filter options across gens (untuk tab Kehadiran tanpa full fetch)
+// ---------------------------------------------------------------------------
+
+export async function getMergedFilterOptions(
+  gens: Gen[]
+): Promise<ApiResponse<FilterOptions>> {
+  try {
+    const targetGens = gens.length > 0 ? gens : (await getGenList()).data?.map((g) => g.gen) ?? [];
+    const kelasSet = new Set<string>();
+    const bulanSet = new Set<string>();
+    const tanggalSet = new Set<string>();
+
+    for (const gen of targetGens) {
+      const recs = await fetchRecords(gen);
+      for (const r of recs) {
+        if (r.kelas) kelasSet.add(r.kelas);
+        if (r.bulanTahun) bulanSet.add(r.bulanTahun);
+        if (r.tanggal) tanggalSet.add(r.tanggal);
+      }
+    }
+
+    const kelasList = Array.from(kelasSet).sort((a, b) => a.localeCompare(b, "id"));
+    const bulanList = Array.from(bulanSet).sort((a, b) => {
+      const [am, ay] = a.split("-").map(Number);
+      const [bm, by] = b.split("-").map(Number);
+      return ay !== by ? ay - by : am - bm;
+    });
+    const tanggalList = Array.from(tanggalSet).sort((a, b) => {
+      const [ad, am, ay] = a.split("/").map(Number);
+      const [bd, bm, by] = b.split("/").map(Number);
+      if (ay !== by) return ay - by;
+      if (am !== bm) return am - bm;
+      return ad - bd;
+    });
+
+    return { success: true, data: { kelasList, bulanList, tanggalList } };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Gagal mengambil opsi filter.",
+    };
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Read: get classes available for a specific gen from sheet data
 // ---------------------------------------------------------------------------
 
@@ -267,6 +327,168 @@ export async function getGenClasses(
     return {
       success: false,
       error: error instanceof Error ? error.message : "Gagal mengambil data kelas.",
+    };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Read: audit kualitas data (read-only, memakai cache fetchRecords)
+// Tidak pernah menulis ke sheet — hanya melaporkan temuan.
+// ---------------------------------------------------------------------------
+
+const HEALTH_SAMPLE_LIMIT = 12;
+
+export async function getDataHealth(
+  gens?: Gen[]
+): Promise<ApiResponse<DataHealthReport>> {
+  try {
+    let targetGens: Gen[] = gens && gens.length > 0 ? gens : [];
+    if (targetGens.length === 0) {
+      const res = await getGenList();
+      targetGens = res.data?.map((g) => g.gen) ?? [];
+    }
+
+    const dupItems: DataHealthItem[] = [];
+    const kasItems: DataHealthItem[] = [];
+    const classItems: DataHealthItem[] = [];
+    const stale: DataHealthStale[] = [];
+    const studentSet = new Set<string>();
+
+    let totalRecords = 0;
+    let dupCount = 0;
+    let kasCount = 0;
+    let classCount = 0;
+    let missingRowId = 0;
+
+    for (const gen of targetGens) {
+      const records = await fetchRecords(gen);
+      totalRecords += records.length;
+
+      const seen = new Map<string, number>();
+      let lastNum = -Infinity;
+
+      for (const r of records) {
+        const nama = normalizeName(r.nama || "");
+        if (!nama) continue;
+        studentSet.add(`${gen}|${r.kelas}|${nama}`);
+
+        if (!r.rowId) missingRowId++;
+
+        const n = tanggalToNumber(r.tanggal);
+        if (!Number.isNaN(n) && n > lastNum) lastNum = n;
+
+        // duplikat: tanggal + nama + kelas sama dalam satu gen
+        const key = `${r.tanggal}|${nama}|${r.kelas}`;
+        const prev = seen.get(key) ?? 0;
+        seen.set(key, prev + 1);
+        if (prev >= 1) {
+          dupCount++;
+          if (dupItems.length < HEALTH_SAMPLE_LIMIT) {
+            dupItems.push({
+              gen,
+              tanggal: r.tanggal,
+              nama,
+              kelas: r.kelas,
+              detail: "Baris muncul lebih dari sekali pada tanggal & kelas yang sama.",
+            });
+          }
+        }
+
+        // anomali kas: bukan 0 dan bukan kelipatan nominal rutin
+        if (r.nominalKas !== 0 && r.nominalKas % KAS_RUTIN_DEFAULT !== 0) {
+          kasCount++;
+          if (kasItems.length < HEALTH_SAMPLE_LIMIT) {
+            kasItems.push({
+              gen,
+              tanggal: r.tanggal,
+              nama,
+              kelas: r.kelas,
+              detail: `Nominal ${formatRupiah(r.nominalKas)} bukan kelipatan ${formatRupiah(KAS_RUTIN_DEFAULT)}.`,
+            });
+          }
+        }
+
+        // kelas di luar daftar resmi
+        if (r.kelas && !(SKAGARA_CLASSES as readonly string[]).includes(r.kelas)) {
+          classCount++;
+          if (classItems.length < HEALTH_SAMPLE_LIMIT) {
+            classItems.push({
+              gen,
+              tanggal: r.tanggal,
+              nama,
+              kelas: r.kelas,
+              detail: `Kelas "${r.kelas}" tidak ada di daftar resmi SKAGARA.`,
+            });
+          }
+        }
+      }
+
+      if (lastNum > -Infinity) {
+        const d = String(lastNum).padStart(8, "0");
+        const yyyy = Number(d.slice(0, 4));
+        const mm = Number(d.slice(4, 6));
+        const dd = Number(d.slice(6, 8));
+        const lastDate = new Date(yyyy, mm - 1, dd);
+        const now = new Date();
+        const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const daysSince = Math.max(
+          0,
+          Math.round((todayMidnight.getTime() - lastDate.getTime()) / 86_400_000)
+        );
+        stale.push({
+          gen,
+          lastTanggal: `${d.slice(6, 8)}/${d.slice(4, 6)}/${d.slice(0, 4)}`,
+          daysSince,
+        });
+      }
+
+    }
+
+    const groups: DataHealthGroup[] = [
+      {
+        key: "duplicates",
+        label: "Baris duplikat",
+        description: "Tanggal, nama, dan kelas sama muncul lebih dari sekali.",
+        count: dupCount,
+        items: dupItems,
+      },
+      {
+        key: "kasAnomalies",
+        label: "Nominal kas janggal",
+        description: `Nilai kas yang bukan 0 dan bukan kelipatan ${formatRupiah(KAS_RUTIN_DEFAULT)}.`,
+        count: kasCount,
+        items: kasItems,
+      },
+      {
+        key: "unknownClasses",
+        label: "Kelas di luar daftar resmi",
+        description: "Label kelas yang tidak ada di SKAGARA_CLASSES.",
+        count: classCount,
+        items: classItems,
+      },
+      {
+        key: "missingRowId",
+        label: "Baris tanpa Row_ID",
+        description: "Baris lama tanpa ID stabil (diisi otomatis saat dibaca).",
+        count: missingRowId,
+        items: [],
+      },
+    ];
+
+    return {
+      success: true,
+      data: {
+        totalRecords,
+        totalStudents: studentSet.size,
+        hasIssues: groups.some((g) => g.count > 0),
+        groups,
+        stale: stale.sort((a, b) => Number(a.gen) - Number(b.gen)),
+      },
+    };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Gagal menganalisis data.",
     };
   }
 }
@@ -488,7 +710,7 @@ export async function deleteAttendanceRecord(
   rowId: string
 ): Promise<ApiResponse> {
   try {
-    const auth = await requireAdmin();
+    const auth = await requireOwner();
     if (!auth.ok) return { success: false, error: auth.error };
 
     if (!rowId) {
@@ -513,7 +735,7 @@ export async function deleteBatchAttendanceRecords(
   rowIds: string[]
 ): Promise<ApiResponse> {
   try {
-    const auth = await requireAdmin();
+    const auth = await requireOwner();
     if (!auth.ok) return { success: false, error: auth.error };
 
     if (!rowIds || rowIds.length === 0) {
@@ -624,7 +846,7 @@ export async function moveBatchAttendanceRecords(
 
 export async function createGen(gen: string): Promise<ApiResponse> {
   try {
-    const auth = await requireAdmin();
+    const auth = await requireOwner();
     if (!auth.ok) return { success: false, error: auth.error };
 
     if (!/^\d{1,2}$/.test(gen)) {
@@ -656,7 +878,7 @@ export async function toggleGenStatus(
   lulus: boolean
 ): Promise<ApiResponse> {
   try {
-    const auth = await requireAdmin();
+    const auth = await requireOwner();
     if (!auth.ok) return { success: false, error: auth.error };
 
     await markGenLulus(gen, lulus);
@@ -675,7 +897,7 @@ export async function toggleGenStatus(
 
 export async function deleteGenAction(gen: Gen): Promise<ApiResponse> {
   try {
-    const auth = await requireAdmin();
+    const auth = await requireOwner();
     if (!auth.ok) return { success: false, error: auth.error };
 
     const { deleteGen } = await import("@/lib/google-sheets");
