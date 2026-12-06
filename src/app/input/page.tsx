@@ -30,7 +30,7 @@ import {
   getGenCardSelectedStyle,
   getStatusBadgeClass,
 } from "@/lib/utils";
-import { APP_NAME, SCHOOL_NAME, TOAST_DURATION } from "@/lib/constants";
+import { SCHOOL_NAME, ORG_NAME, TOAST_DURATION } from "@/lib/constants";
 import {
   Send,
   Loader2,
@@ -39,7 +39,6 @@ import {
   ArrowLeft,
   User,
   ListChecks,
-  PenLine,
   Sparkles,
   Plus,
   UserPlus,
@@ -65,13 +64,13 @@ const STATUS_STYLES: Record<
   { chip: string; row: string; badge: string }
 > = {
   Hadir: {
-    chip: "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-    row: "border-emerald-500/50 bg-emerald-500/10 text-foreground",
+    chip: "border-present bg-present/15 text-present",
+    row: "border-present/50 bg-present/10 text-foreground",
     badge: getStatusBadgeClass("Hadir"),
   },
   Sakit: {
-    chip: "border-amber-500 bg-amber-500/15 text-amber-700 dark:text-amber-300",
-    row: "border-amber-500/50 bg-amber-500/10 text-foreground",
+    chip: "border-warn bg-warn/15 text-warn",
+    row: "border-warn/50 bg-warn/10 text-foreground",
     badge: getStatusBadgeClass("Sakit"),
   },
   Izin: {
@@ -615,57 +614,54 @@ export default function InputPage() {
   return (
     <div className="mx-auto max-w-2xl animate-page">
       {/* Header */}
-      <div className="flex items-center justify-between border-b-2 border-border pb-5">
+      <div className="flex items-center justify-between border-b border-border pb-4 md:pb-5">
         <div className="flex items-center gap-3">
           <Link
             href="/"
             className="btn btn-secondary min-h-[44px] min-w-[44px] p-2"
             aria-label="Kembali ke dashboard"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
           </Link>
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-accent">
-              {APP_NAME} — {SCHOOL_NAME}
+            <p className="eyebrow">
+              {ORG_NAME} — {SCHOOL_NAME}
             </p>
-            <h1 className="mt-0.5 font-display text-2xl font-extrabold uppercase tracking-tight text-foreground">
-              Input <span className="text-accent">Absensi</span> &amp; Kas
+            <h1 className="mt-2 font-serif text-[28px] leading-[1.15] tracking-[-0.01em] text-foreground sm:text-[32px]">
+              Input Absensi &amp; Kas
             </h1>
           </div>
         </div>
       </div>
 
-      {/* Mode Toggle */}
-      <div className="mt-5 inline-flex items-center gap-1 rounded-xl border-2 border-border bg-surface p-1">
-        <button
-          onClick={() => handleModeSwitch("normal")}
-          className={`chip min-h-[44px] flex-1 ${mode === "normal" ? "chip-on" : ""}`}
-        >
-          <PenLine className="h-4 w-4" />
-          Input Manual
-        </button>
-        <button
-          onClick={() => handleModeSwitch("cepat")}
-          className={`chip min-h-[44px] flex-1 ${mode === "cepat" ? "chip-on" : ""}`}
-        >
-          <ListChecks className="h-4 w-4" />
-          Mode Cepat
-        </button>
+      {/* Mode */}
+      <div className="tabs mt-4">
+        {(
+          [
+            { id: "normal" as const, label: "Input manual" },
+            { id: "cepat" as const, label: "Mode cepat" },
+          ]
+        ).map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            onClick={() => handleModeSwitch(m.id)}
+            aria-pressed={mode === m.id}
+            className={`tab ${mode === m.id ? "tab-on" : ""}`}
+          >
+            {m.label}
+          </button>
+        ))}
       </div>
 
       {/* Shared: Gen + Kelas + Tanggal */}
-      <div className="card mt-4 p-6 space-y-5 sm:p-8">
+      <div className="mt-4 space-y-5 border-y border-border py-4 md:py-5">
         {/* Visual Gen Selector (Angkatan Komunitas KTI) */}
         <div>
-          <div className="flex items-center justify-between">
-            <label className="label !mb-1.5 flex items-center gap-1.5">
-              <span>Target Generasi / Angkatan Komunitas</span>
-              <span className="text-danger">*</span>
-            </label>
-            <span className="text-[11px] font-semibold text-muted">
-              Pilih Angkatan Komunitas
-            </span>
-          </div>
+          <label className="label flex items-center gap-1.5">
+            <span>Angkatan</span>
+            <span className="text-danger">*</span>
+          </label>
 
           <div className="grid grid-cols-3 gap-2">
             {activeGens.map((g) => {
@@ -675,25 +671,20 @@ export default function InputPage() {
                   key={g}
                   type="button"
                   onClick={() => handleGenChange(g)}
-                  className={`flex flex-col items-center justify-center rounded-xl border-2 p-3 transition-all min-h-[56px] text-center ${
+                  className={`flex min-h-[56px] flex-col items-center justify-center border p-2.5 text-center transition-colors ${
                     isSelected
                       ? getGenCardSelectedStyle(g)
-                      : "border-border bg-surface-2 text-foreground font-semibold hover:border-border-focus hover:bg-surface"
+                      : "border-border bg-surface-2 text-foreground hover:border-border-strong"
                   }`}
                 >
-                  <span className="text-sm font-display uppercase tracking-wide">
-                    Gen {g}
-                  </span>
-                  <span className="text-[10px] font-medium text-muted">
-                    Angkatan {g}
-                  </span>
+                  <span className="text-[13px] font-medium">Gen {g}</span>
                 </button>
               );
             })}
           </div>
 
           {errors.gen && (
-            <p className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-danger">
+            <p className="mt-1.5 flex items-center gap-1 text-[11.5px] text-danger">
               <AlertCircle className="h-3 w-3" />
               {errors.gen}
             </p>
@@ -715,14 +706,14 @@ export default function InputPage() {
             >
               {mode === "cepat" ? (
                 <option value="semua">
-                  🌟 Semua Siswa di Gen {gen} ({existingStudents.length} siswa)
+                  Semua siswa Gen {gen} ({existingStudents.length} siswa)
                 </option>
               ) : (
-                <option value="">-- Pilih Kelas --</option>
+                <option value="">Pilih kelas</option>
               )}
 
               {classesWithStudents.length > 0 && (
-                <optgroup label="⭐ Kelas yang Ada Anggotanya (Gen ini)">
+                <optgroup label="Kelas yang ada anggotanya">
                   {classesWithStudents.map((k) => (
                     <option key={k} value={k}>
                       {k} ({classStudentCounts.get(k)} siswa terdaftar)
@@ -778,7 +769,7 @@ export default function InputPage() {
               )}
             </select>
             {errors.kelas && (
-              <p className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-danger">
+              <p className="mt-1.5 flex items-center gap-1 text-[11.5px] text-danger">
                 <AlertCircle className="h-3 w-3" />
                 {errors.kelas}
               </p>
@@ -801,14 +792,20 @@ export default function InputPage() {
                 if (errors.tanggal) setErrors((prev) => ({ ...prev, tanggal: "" }));
               }}
             />
+            {!errors.tanggal && tanggal && (
+              <p className="mt-1.5 text-[11px] text-muted">
+                {formatTanggalIndo(parseISOTanggal(tanggal))} · dipakai sebagai
+                Tanggal &amp; Bulan_Tahun di sheet
+              </p>
+            )}
             {errors.tanggal && (
-              <p className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-danger">
+              <p className="mt-1.5 flex items-center gap-1 text-[11.5px] text-danger">
                 <AlertCircle className="h-3 w-3" />
                 {errors.tanggal}
               </p>
             )}
             {isLibur && !errors.tanggal && (
-              <p className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
+              <p className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-warn">
                 <AlertCircle className="h-3 w-3" />
                 Tanggal ini adalah hari libur. Data yang diinput tidak akan dihitung dalam kalkulasi absensi.
               </p>
@@ -818,19 +815,19 @@ export default function InputPage() {
 
         {/* MODE: NORMAL */}
         {mode === "normal" && (
-          <form onSubmit={handleNormalSubmit} className="space-y-5 pt-2 border-t-2 border-border">
+          <form onSubmit={handleNormalSubmit} className="space-y-5 pt-2 border-t border-border">
             {/* Nama Siswa + Autocomplete */}
             <div className="relative">
               <label htmlFor="input-nama" className="label">
                 Nama Siswa <span className="text-danger">*</span>
               </label>
-              <div className="flex items-center gap-2 rounded-[0.375rem] border border-border bg-surface px-3 py-2 transition-colors focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_12%,transparent)]">
+              <div className="flex min-h-[46px] items-center gap-2 border border-border bg-surface px-3 py-2 transition-colors focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_12%,transparent)]">
                 <User className="h-4 w-4 shrink-0 text-muted" />
                 <input
                   id="input-nama"
                   type="text"
                   placeholder="Ketik nama siswa..."
-                  className={`flex-1 min-w-0 bg-transparent text-sm text-foreground outline-none placeholder:text-muted uppercase ${
+                  className={`flex-1 min-w-0 bg-transparent text-sm text-foreground outline-none uppercase placeholder:normal-case placeholder:tracking-normal ${
                     errors.nama ? "text-danger" : ""
                   }`}
                   value={nama}
@@ -847,23 +844,23 @@ export default function InputPage() {
 
               {/* Suggestions dropdown */}
               {showSuggestions && filteredSuggestions.length > 0 && (
-                <div className="absolute z-20 mt-1 max-h-48 w-full overflow-y-auto rounded-xl border-2 border-border bg-surface p-1 shadow-lg">
+                <div className="absolute z-20 mt-1 max-h-48 w-full overflow-y-auto border border-border-strong bg-surface p-1">
                   {filteredSuggestions.map((s) => (
                     <button
                       key={`${s.kelas}-${s.nama}`}
                       type="button"
-                      className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm hover:bg-surface-2 transition-colors"
+                      className="flex min-h-[44px] w-full items-center justify-between px-3 text-left text-[13px] transition-colors hover:bg-surface-2"
                       onMouseDown={() => handleSelectSuggestion(s)}
                     >
-                      <span className="font-semibold text-foreground">{s.nama}</span>
-                      <span className="text-xs font-bold text-muted">{s.kelas}</span>
+                      <span className="truncate font-medium text-foreground">{s.nama}</span>
+                      <span className="shrink-0 font-mono text-[10px] text-muted">{s.kelas}</span>
                     </button>
                   ))}
                 </div>
               )}
 
               {errors.nama && (
-                <p className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-danger">
+                <p className="mt-1.5 flex items-center gap-1 text-[11.5px] text-danger">
                   <AlertCircle className="h-3 w-3" />
                   {errors.nama}
                 </p>
@@ -879,20 +876,20 @@ export default function InputPage() {
                 {(["Hadir", "Sakit", "Izin", "Alfa"] as StatusAbsen[]).map((st) => {
                   const isSelected = statusAbsen === st;
                   const colorMap = {
-                    Hadir: "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-                    Sakit: "border-amber-500 bg-amber-500/15 text-amber-700 dark:text-amber-300",
-                    Izin: "border-accent bg-accent/15 text-accent",
-                    Alfa: "border-danger bg-danger/15 text-danger",
+                    Hadir: "border-transparent bg-present/15 text-present",
+                    Sakit: "border-transparent bg-warn/15 text-warn",
+                    Izin: "border-transparent bg-accent/15 text-accent",
+                    Alfa: "border-transparent bg-danger/15 text-danger",
                   };
                   return (
                     <button
                       key={st}
                       type="button"
                       onClick={() => handleStatusChange(st)}
-                      className={`flex min-h-[44px] items-center justify-center rounded-xl border-2 font-display text-sm font-extrabold uppercase tracking-wide transition-all ${
+                      className={`flex min-h-[46px] items-center justify-center border text-[13px] font-medium transition-colors ${
                         isSelected
                           ? `${colorMap[st]}`
-                          : "border-border bg-surface-2 text-muted hover:border-border-focus"
+                          : "border-border bg-surface-2 text-muted hover:border-border-strong"
                       }`}
                     >
                       {st}
@@ -903,10 +900,10 @@ export default function InputPage() {
             </div>
 
             {/* Bayar Kas */}
-            <div className="rounded-xl border-2 border-border bg-surface-2 p-4 space-y-3">
+            <div className="space-y-3 border border-border bg-surface-2/60 p-3.5">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-extrabold uppercase tracking-wide text-foreground">
+                  <p className="text-[12.5px] font-medium text-foreground">
                     Iuran Kas Rutin
                   </p>
                   <p className="mt-0.5 text-xs text-muted">{kasRules.catatan}</p>
@@ -918,7 +915,7 @@ export default function InputPage() {
                     onChange={(e) => handleBayarKasToggle(e.target.checked)}
                     className="peer sr-only"
                   />
-                  <div className="peer h-6 w-11 rounded-full bg-border peer-checked:bg-accent peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all"></div>
+                  <div className="peer h-6 w-11 rounded-full bg-border peer-checked:bg-accent peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-border-strong after:bg-surface after:transition-colors"></div>
                 </label>
               </div>
 
@@ -927,10 +924,10 @@ export default function InputPage() {
                 const currentSurplus = studentSurplusMap.get(normalizeName(nama))!;
                 const isFullyCovered = currentSurplus >= KAS_RUTIN_DEFAULT;
                 return (
-                  <div className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-2.5 text-xs text-emerald-700 dark:text-emerald-300">
-                    <Sparkles className="h-4 w-4 shrink-0 text-emerald-500" />
+                  <div className="flex items-center gap-2 rounded-lg border border-present/30 bg-present/10 p-2.5 text-xs text-present">
+                    <Sparkles className="h-4 w-4 shrink-0 text-present" />
                     <div>
-                      <span className="font-bold">
+                      <span className="font-semibold">
                         Saldo Lebih Terdeteksi: {formatRupiah(currentSurplus)}
                       </span>
                       <p className="text-[11px] opacity-90">
@@ -953,9 +950,9 @@ export default function InputPage() {
                       <button
                         type="button"
                         onClick={() => setNominalKas("0")}
-                        className={`px-2 py-0.5 text-[10px] font-bold rounded-lg border transition-all ${
+                        className={`px-2 py-1.5 text-[10.5px] border transition-colors ${
                           nominalKas === "0"
-                            ? "bg-rose-500/20 text-rose-600 border-rose-500/40"
+                            ? "bg-danger/20 text-danger border-danger/40"
                             : "bg-surface-2 text-muted border-border hover:text-foreground"
                         }`}
                         title="Member tidak bawa uang kas hari ini"
@@ -965,9 +962,9 @@ export default function InputPage() {
                       <button
                         type="button"
                         onClick={() => setNominalKas(`${KAS_RUTIN_DEFAULT}`)}
-                        className={`px-2 py-0.5 text-[10px] font-bold rounded-lg border transition-all ${
+                        className={`px-2 py-1.5 text-[10.5px] border transition-colors ${
                           nominalKas === `${KAS_RUTIN_DEFAULT}`
-                            ? "bg-emerald-500/20 text-emerald-600 border-emerald-500/40"
+                            ? "bg-present/20 text-present border-present/40"
                             : "bg-surface-2 text-muted border-border hover:text-foreground"
                         }`}
                         title="Bayar pas Rp 2.000"
@@ -977,9 +974,9 @@ export default function InputPage() {
                       <button
                         type="button"
                         onClick={() => setNominalKas("5000")}
-                        className={`px-2 py-0.5 text-[10px] font-bold rounded-lg border transition-all ${
+                        className={`px-2 py-1.5 text-[10.5px] border transition-colors ${
                           nominalKas === "5000"
-                            ? "bg-amber-500/20 text-amber-600 border-amber-500/40"
+                            ? "bg-warn/20 text-warn border-warn/40"
                             : "bg-surface-2 text-muted border-border hover:text-foreground"
                         }`}
                         title="Bayar Rp 5.000 (sisa Rp 3.000 dialihkan)"
@@ -994,13 +991,13 @@ export default function InputPage() {
                     type="number"
                     min="0"
                     step="500"
-                    className="input tabular-nums font-bold"
+                    className="input tabular-nums font-semibold"
                     value={nominalKas}
                     onChange={(e) => setNominalKas(e.target.value)}
                   />
 
                   {Number(nominalKas) === 0 && statusAbsen === "Hadir" && (
-                    <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-500/10 p-2 rounded-lg border border-rose-500/20">
+                    <p className="mt-1 flex items-center gap-1.5 text-[11.5px] leading-relaxed text-danger border-l-2 border-danger bg-danger/5 py-2 pl-2.5">
                       <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                       <span>
                         Siswa Hadir tapi kas Rp 0 (tidak bawa uang). Akan tercatat <strong>Menunggak {formatRupiah(KAS_RUTIN_DEFAULT)}</strong> untuk pertemuan ini.
@@ -1009,7 +1006,7 @@ export default function InputPage() {
                   )}
 
                   {Number(nominalKas) > KAS_RUTIN_DEFAULT && (
-                    <p className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-amber-600 dark:text-amber-300">
+                    <p className="mt-1.5 flex items-center gap-1.5 text-[11.5px] leading-relaxed text-warn">
                       <Sparkles className="h-3.5 w-3.5 shrink-0" />
                       <span>
                         {formatRupiah(KAS_RUTIN_DEFAULT)} untuk pertemuan ini. Sisa{" "}
@@ -1023,12 +1020,12 @@ export default function InputPage() {
 
             {/* Live Target Confirmation Card */}
             {gen && (
-              <div className="rounded-xl border-2 border-accent/40 bg-accent/5 p-3.5 text-xs">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-accent">
+              <div className="border-l-2 border-accent bg-accent/5 py-2.5 pl-3 pr-2 text-[11.5px]">
+                <p className="eyebrow !text-accent">
                   Target Konfirmasi Simpan:
                 </p>
-                <div className="mt-1 flex flex-wrap items-center gap-1.5 font-bold text-foreground">
-                  <span className="badge bg-accent text-white">GEN {gen}</span>
+                <div className="mt-1 flex flex-wrap items-center gap-1.5 font-semibold text-foreground">
+                  <span className="badge bg-accent text-on-accent">GEN {gen}</span>
                   <span>•</span>
                   <span>{kelas || "(Pilih Kelas)"}</span>
                   <span>•</span>
@@ -1040,11 +1037,11 @@ export default function InputPage() {
             )}
 
             {/* Action Buttons */}
-            <div className="flex items-center justify-end gap-3 pt-3">
+            <div className="sticky bottom-[calc(56px+env(safe-area-inset-bottom))] -mx-4 flex items-center gap-2 border-t border-border bg-background/95 px-4 py-3 backdrop-blur md:static md:mx-0 md:justify-end md:gap-3 md:border-0 md:bg-transparent md:px-0 md:backdrop-blur-none">
               <button
                 type="button"
                 onClick={resetForm}
-                className="btn btn-secondary min-h-[44px] px-4 py-2 text-sm"
+                className="btn btn-secondary min-h-[48px] flex-1 md:flex-none md:px-4"
               >
                 <RotateCcw className="h-4 w-4" />
                 Reset
@@ -1052,7 +1049,7 @@ export default function InputPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="btn btn-primary min-h-[44px] px-6 py-2 text-sm font-bold"
+                className="btn btn-primary min-h-[48px] flex-1 md:flex-none md:px-5"
               >
                 {submitting ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -1067,7 +1064,7 @@ export default function InputPage() {
 
         {/* MODE: CEPAT (BULK) */}
         {mode === "cepat" && (
-          <div className="space-y-5 pt-2 border-t-2 border-border">
+          <div className="space-y-5 pt-2 border-t border-border">
             {!kelas ? (
               <div className="py-8 text-center text-xs text-muted">
                 <ListChecks className="mx-auto h-8 w-8 text-muted" />
@@ -1076,9 +1073,9 @@ export default function InputPage() {
                 </p>
               </div>
             ) : quickStudents.length === 0 ? (
-              <div className="rounded-2xl border-2 border-dashed border-border bg-surface-2 p-6 text-center space-y-3">
+              <div className="space-y-3 border border-dashed border-border-strong bg-surface-2/50 p-5 text-center">
                 <AlertCircle className="mx-auto h-8 w-8 text-accent" />
-                <p className="text-sm font-bold text-foreground">
+                <p className="text-[13px] font-medium text-foreground">
                   {kelas === "semua"
                     ? `Belum ada riwayat siswa di Gen ${gen}.`
                     : `Belum ada riwayat siswa untuk kelas ${kelas} di Gen ${gen}.`}
@@ -1107,7 +1104,7 @@ export default function InputPage() {
                   )}
                   <button
                     type="submit"
-                    className="btn btn-primary min-h-[38px] px-4 text-xs font-bold shrink-0 flex items-center justify-center gap-1.5"
+                    className="btn btn-primary min-h-[44px] shrink-0 px-4"
                   >
                     <UserPlus className="h-4 w-4" />
                     Tambah
@@ -1117,17 +1114,17 @@ export default function InputPage() {
             ) : (
               <>
                 {/* Header & Quick stats */}
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-border bg-surface-2 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-y border-border bg-surface-2/50 px-3 py-3">
                   <div>
-                    <p className="text-xs font-bold uppercase text-foreground">
+                    <p className="text-[12.5px] font-medium text-foreground">
                       Daftar Siswa {kelas === "semua" ? `Semua Kelas (Gen ${gen})` : `${kelas} (Gen ${gen})`}
                     </p>
                     <p className="mt-1 text-xs text-muted">
                       {quickStats.terisi} dari {quickStats.total} siswa terisi •{" "}
-                      <span className="text-emerald-600 dark:text-emerald-300 font-bold">{quickStats.hadir} Hadir</span> •{" "}
-                      <span className="text-amber-600 dark:text-amber-300 font-bold">{quickStats.sakit} Sakit</span> •{" "}
-                      <span className="text-accent font-bold">{quickStats.izin} Izin</span> •{" "}
-                      <span className="text-danger font-bold">{quickStats.alfa} Alfa</span> •{" "}
+                      <span className="num text-present">{quickStats.hadir} Hadir</span> •{" "}
+                      <span className="num text-warn">{quickStats.sakit} Sakit</span> •{" "}
+                      <span className="num text-accent">{quickStats.izin} Izin</span> •{" "}
+                      <span className="num text-danger">{quickStats.alfa} Alfa</span> •{" "}
                       Kas: <strong className="text-accent">{formatRupiah(quickStats.totalKas)}</strong>
                     </p>
                   </div>
@@ -1135,7 +1132,7 @@ export default function InputPage() {
                     <button
                       type="button"
                       onClick={() => toggleAllStudents("Hadir")}
-                      className="btn btn-secondary min-h-[38px] px-3 py-1.5 text-xs font-bold"
+                      className="btn btn-secondary min-h-[40px] px-3"
                     >
                       Hadir Semua (+Rp 2k)
                     </button>
@@ -1145,7 +1142,7 @@ export default function InputPage() {
                         toggleAllStudents("Hadir");
                         setAllStudentsKas(0);
                       }}
-                      className="btn btn-ghost min-h-[38px] px-2.5 py-1.5 text-xs font-semibold border border-border"
+                      className="btn btn-ghost min-h-[40px] border border-border px-2.5"
                       title="Tandai Hadir semua dengan kas Rp 0 (Free Kas)"
                     >
                       Hadir (Kas Rp 0)
@@ -1153,14 +1150,14 @@ export default function InputPage() {
                     <button
                       type="button"
                       onClick={() => toggleAllStudents(null)}
-                      className="btn btn-ghost min-h-[38px] px-3 py-1.5 text-xs font-bold"
+                      className="btn btn-ghost min-h-[40px] px-3"
                     >
                       Kosongkan
                     </button>
                     <button
                       type="button"
                       onClick={() => setShowAddForm((prev) => !prev)}
-                      className="btn btn-ghost min-h-[38px] px-2.5 py-1.5 text-xs font-bold text-accent border border-accent/30 hover:bg-accent/10"
+                      className="btn btn-ghost min-h-[40px] border border-accent/40 px-2.5 !text-accent"
                       title="Tambah siswa baru ke daftar"
                     >
                       <UserPlus className="h-3.5 w-3.5" />
@@ -1173,7 +1170,7 @@ export default function InputPage() {
                 {showAddForm && (
                   <form
                     onSubmit={handleAddQuickStudent}
-                    className="flex flex-col sm:flex-row gap-2 rounded-xl border-2 border-accent/40 bg-accent/5 p-3 animate-fade-in"
+                    className="flex flex-col gap-2 border-l-2 border-accent bg-accent/5 p-3 sm:flex-row"
                   >
                     <input
                       type="text"
@@ -1196,7 +1193,7 @@ export default function InputPage() {
                     )}
                     <button
                       type="submit"
-                      className="btn btn-primary min-h-[38px] px-4 text-xs font-bold shrink-0 flex items-center justify-center gap-1.5"
+                      className="btn btn-primary min-h-[44px] shrink-0 px-4"
                     >
                       <Plus className="h-4 w-4" />
                       Tambahkan
@@ -1205,7 +1202,7 @@ export default function InputPage() {
                 )}
 
                 {/* Quick students checklist cards with 1-tap buttons */}
-                <div className="space-y-2.5 max-h-[500px] overflow-y-auto pr-1">
+                <div className="space-y-2 md:max-h-[520px] md:overflow-y-auto md:pr-1">
                   {quickStudents.map((s) => {
                     const surplus = studentSurplusMap.get(s.nama) || 0;
                     const isLunasViaAlihan = surplus >= KAS_RUTIN_DEFAULT && s.nominalKas === 0;
@@ -1213,7 +1210,7 @@ export default function InputPage() {
                     return (
                       <div
                         key={s.nama}
-                        className={`rounded-2xl border-2 p-3.5 transition-all shadow-2xs ${
+                        className={`border p-3 transition-colors ${
                           s.status
                             ? STATUS_STYLES[s.status].row
                             : "border-border bg-surface hover:bg-surface-2"
@@ -1222,15 +1219,15 @@ export default function InputPage() {
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                           {/* Nama & Kelas & Saldo */}
                           <div className="flex items-center gap-2 min-w-0 flex-wrap">
-                            <span title={s.nama} className="font-bold text-sm uppercase text-foreground truncate">
+                            <span title={s.nama} className="truncate text-[12.5px] font-medium uppercase text-foreground">
                               {s.nama}
                             </span>
-                            <span className="badge bg-surface-2 text-muted text-[10px] font-semibold shrink-0">
+                            <span className="badge bg-surface-2 text-muted shrink-0">
                               {s.kelas}
                             </span>
                             {surplus > 0 && (
                               <span
-                                className="badge bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-[9px] font-bold shrink-0"
+                                className="badge border-warn/40 bg-warn/15 text-warn shrink-0"
                                 title="Siswa memiliki saldo alihan lebih dari pertemuan sebelumnya"
                               >
                                 Saldo +{formatRupiah(surplus)}
@@ -1247,10 +1244,10 @@ export default function InputPage() {
                                   key={st}
                                   type="button"
                                   onClick={() => handleStatusClick(s.nama, st)}
-                                  className={`flex items-center gap-1 min-h-[36px] px-3 py-1 text-xs font-bold rounded-xl border transition-all ${
+                                  className={`flex min-h-[44px] items-center gap-1 border px-2.5 text-[11.5px] font-medium transition-colors ${
                                     isSelected
-                                      ? `${STATUS_STYLES[st].chip} ring-2 ring-current shadow-xs scale-102`
-                                      : "border-border bg-surface-2 text-muted hover:text-foreground hover:bg-surface"
+                                      ? STATUS_STYLES[st].chip
+                                      : "border-border bg-surface-2 text-muted hover:border-border-strong hover:text-foreground"
                                   }`}
                                 >
                                   {isSelected && <Check className="h-3 w-3" />}
@@ -1265,27 +1262,27 @@ export default function InputPage() {
                         <div className="mt-2.5 pt-2.5 border-t border-border/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             {isLunasViaAlihan ? (
-                              <span className="badge bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">
-                                ✓ Lunas Otomatis (Alihan Saldo)
+                              <span className="badge bg-present/15 text-present border border-present/40">
+                                Lunas otomatis (alihan saldo)
                               </span>
                             ) : surplus > 0 && surplus < KAS_RUTIN_DEFAULT ? (
-                              <span className="badge bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-bold">
+                              <span className="badge bg-warn/15 text-warn border border-warn/40">
                                 Sisa Kurang: {formatRupiah(KAS_RUTIN_DEFAULT - surplus)}
                               </span>
                             ) : s.status === "Sakit" || s.status === "Izin" ? (
-                              <span className="badge bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 text-[10px] font-bold">
+                              <span className="badge bg-info/15 text-info border border-info/40">
                                 Titip Kas (Opsional):
                               </span>
                             ) : s.status === "Alfa" ? (
-                              <span className="badge bg-danger/15 text-danger border border-danger/30 text-[10px] font-bold">
+                              <span className="badge bg-danger/15 text-danger border border-danger/40">
                                 Alfa (Kas Rp 0):
                               </span>
                             ) : s.nominalKas === 0 ? (
-                              <span className="badge bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30 text-[10px] font-bold">
-                                ⚠️ Ga Bawa Uang (Nunggak)
+                              <span className="badge bg-danger/15 text-danger border border-danger/40">
+                                Belum bayar (nunggak)
                               </span>
                             ) : (
-                              <span className="text-[11px] font-bold text-muted flex items-center gap-1">
+                              <span className="flex items-center gap-1 text-[11.5px] text-muted">
                                 <span>Iuran Kas:</span>
                                 {s.status === null && (
                                   <span className="text-[9px] font-normal text-muted italic">
@@ -1302,21 +1299,21 @@ export default function InputPage() {
                               <button
                                 type="button"
                                 onClick={() => setStudentKas(s.nama, 0)}
-                                className={`px-2 py-0.5 text-[10px] font-bold rounded-lg border transition-all ${
+                                className={`px-2 py-1.5 text-[10.5px] border transition-colors ${
                                   s.nominalKas === 0
-                                    ? "bg-rose-500/20 text-rose-600 border-rose-500/40 font-black"
+                                    ? "bg-danger/15 text-danger border-danger/50"
                                     : "bg-surface-2 text-muted border-border hover:text-foreground"
                                 }`}
-                                title="Ga bawa uang kas (catat nunggak)"
+                                title="Tidak bawa uang kas (catat nunggak)"
                               >
                                 Rp 0
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setStudentKas(s.nama, KAS_RUTIN_DEFAULT)}
-                                className={`px-2 py-0.5 text-[10px] font-bold rounded-lg border transition-all ${
+                                className={`px-2 py-1.5 text-[10.5px] border transition-colors ${
                                   s.nominalKas === KAS_RUTIN_DEFAULT
-                                    ? "bg-emerald-500/20 text-emerald-600 border-emerald-500/40 font-black"
+                                    ? "bg-present/15 text-present border-present/50"
                                     : "bg-surface-2 text-muted border-border hover:text-foreground"
                                 }`}
                                 title="Bayar pas Rp 2.000"
@@ -1326,9 +1323,9 @@ export default function InputPage() {
                               <button
                                 type="button"
                                 onClick={() => setStudentKas(s.nama, 5000)}
-                                className={`px-2 py-0.5 text-[10px] font-bold rounded-lg border transition-all ${
+                                className={`px-2 py-1.5 text-[10.5px] border transition-colors ${
                                   s.nominalKas === 5000
-                                    ? "bg-amber-500/20 text-amber-600 border-amber-500/40 font-black"
+                                    ? "bg-warn/15 text-warn border-warn/50"
                                     : "bg-surface-2 text-muted border-border hover:text-foreground"
                                 }`}
                                 title="Bayar Rp 5.000 (sisa Rp 3.000 dialihkan)"
@@ -1342,14 +1339,14 @@ export default function InputPage() {
                               type="number"
                               min="0"
                               step="500"
-                              className="input !h-8 !w-20 px-2 py-1 text-right text-xs font-bold tabular-nums"
+                              className="input !h-9 !w-20 px-2 text-right text-[12px] tabular-nums"
                               value={s.nominalKas}
                               onChange={(e) =>
                                 setStudentKas(s.nama, Number(e.target.value) || 0)
                               }
                             />
                             {s.nominalKas > KAS_RUTIN_DEFAULT && (
-                              <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded">
+                              <span className="text-[10px] text-warn">
                                 +Alih {formatRupiah(s.nominalKas - KAS_RUTIN_DEFAULT)}
                               </span>
                             )}
@@ -1361,21 +1358,21 @@ export default function InputPage() {
                 </div>
 
                 {/* Live Target Confirmation Card */}
-                <div className="rounded-xl border-2 border-accent/40 bg-accent/5 p-3.5 text-xs">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-accent">
+                <div className="border-l-2 border-accent bg-accent/5 py-2.5 pl-3 pr-2 text-[11.5px]">
+                  <p className="eyebrow !text-accent">
                     Target Konfirmasi Mode Cepat:
                   </p>
-                  <p className="mt-1 font-bold text-foreground">
+                  <p className="mt-1 text-foreground">
                     Menyimpan <strong className="text-accent">{quickStats.terisi} siswa</strong> ke <strong>GEN {gen}</strong> • {kelas === "semua" ? "Semua Kelas" : `Kelas ${kelas}`} • Tanggal <strong>{formatTanggalIndo(parseISOTanggal(tanggal))}</strong>
                   </p>
                 </div>
 
                 {/* Action Buttons */}
-                <div className="flex items-center justify-end gap-3 pt-3">
+                <div className="sticky bottom-[calc(56px+env(safe-area-inset-bottom))] -mx-4 flex items-center gap-2 border-t border-border bg-background/95 px-4 py-3 backdrop-blur md:static md:mx-0 md:justify-end md:gap-3 md:border-0 md:bg-transparent md:px-0 md:backdrop-blur-none">
                   <button
                     type="button"
                     onClick={resetForm}
-                    className="btn btn-secondary min-h-[44px] px-4 py-2 text-sm"
+                    className="btn btn-secondary min-h-[48px] flex-1 md:flex-none md:px-4"
                   >
                     <RotateCcw className="h-4 w-4" />
                     Reset
@@ -1384,7 +1381,7 @@ export default function InputPage() {
                     type="button"
                     onClick={handleQuickSubmit}
                     disabled={submitting || quickStats.terisi === 0}
-                    className="btn btn-primary min-h-[44px] px-6 py-2 text-sm font-bold"
+                    className="btn btn-primary min-h-[48px] flex-1 md:flex-none md:px-5"
                   >
                     {submitting ? (
                       <Loader2 className="h-4 w-4 animate-spin" />

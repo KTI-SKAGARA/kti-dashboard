@@ -191,24 +191,25 @@ export default function KalenderPage() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-xl font-extrabold uppercase tracking-tight text-foreground">
+          <p className="eyebrow">KTI SKAGARA / Jadwal</p>
+          <h1 className="mt-2 font-serif text-[28px] leading-[1.15] tracking-[-0.01em] text-foreground sm:text-[32px]">
             Kalender Kegiatan
           </h1>
-          <p className="text-xs text-muted">
+          <p className="mt-2 text-[12.5px] text-muted">
             Jadwal kegiatan KTI SKAGARA
           </p>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={() => setViewMode(viewMode === "grid" ? "list" : "grid")}
-            className="btn btn-secondary min-h-[44px] px-3 py-1.5 text-xs font-bold"
+            className="btn btn-secondary min-h-[42px] px-3 text-xs"
           >
             {viewMode === "grid" ? <List className="h-4 w-4" /> : <CalendarIcon className="h-4 w-4" />}
-            {viewMode === "grid" ? "List" : "Kalender"}
+            {viewMode === "grid" ? "Daftar" : "Kalender"}
           </button>
           <button
             onClick={() => openAddForm()}
-            className="btn btn-primary min-h-[44px] px-3 py-1.5 text-xs font-bold"
+            className="btn btn-primary min-h-[42px] px-3 text-xs"
           >
             <Plus className="h-4 w-4" />
             Tambah Kegiatan
@@ -223,10 +224,10 @@ export default function KalenderPage() {
             <ChevronLeft className="h-5 w-5" />
           </button>
           <div className="text-center">
-            <h2 className="font-display text-lg font-extrabold uppercase tracking-tight text-foreground">
+            <h2 className="text-[17px] font-semibold text-foreground">
               {MONTH_NAMES[currentMonth - 1]} {currentYear}
             </h2>
-            <button onClick={goToToday} className="text-[10px] font-bold uppercase tracking-wider text-accent hover:underline">
+            <button onClick={goToToday} className="eyebrow text-accent hover:underline">
               Kembali ke Hari Ini
             </button>
           </div>
@@ -243,17 +244,23 @@ export default function KalenderPage() {
           {/* Grid View */}
           {viewMode === "grid" && (
             <div className="card p-4">
-              <div className="grid grid-cols-7 gap-1 mb-1">
+              <div className="grid grid-cols-7 border-b border-border">
                 {DAY_NAMES.map((d) => (
-                  <div key={d} className="py-2 text-center text-[10px] font-bold uppercase tracking-wider text-muted">
+                  <div key={d} className="py-2 text-center eyebrow text-muted">
                     {d}
                   </div>
                 ))}
               </div>
 
-              <div className="grid grid-cols-7 gap-1">
+              <div className="grid grid-cols-7 border-l border-t border-border">
                 {calendarDays.map((day, i) => {
-                  if (day === null) return <div key={`empty-${i}`} />;
+                  if (day === null)
+                    return (
+                      <div
+                        key={`empty-${i}`}
+                        className="min-h-[64px] border-b border-r border-border bg-surface-2/30 sm:min-h-[74px]"
+                      />
+                    );
                   const tanggal = toTanggal(day, currentMonth, currentYear);
                   const dayKegiatan = kegiatanByDate.get(tanggal) || [];
                   const isToday = tanggal === todayStr;
@@ -263,16 +270,16 @@ export default function KalenderPage() {
                     <button
                       key={day}
                       onClick={() => setSelectedDate(isSelected ? null : tanggal)}
-                      className={`relative min-h-[70px] rounded-lg border p-1.5 text-left transition-all sm:min-h-[80px] ${
+                      className={`relative min-h-[64px] border-b border-r border-border p-1.5 text-left transition-colors sm:min-h-[74px] ${
                         isSelected
-                          ? "border-accent bg-accent/8 ring-1 ring-accent"
+                          ? "bg-accent/12"
                           : isToday
-                          ? "border-accent/40 bg-accent/5"
-                          : "border-border hover:border-border-strong"
+                          ? "bg-accent/5"
+                          : "hover:bg-surface-2/50"
                       }`}
                     >
                       <span
-                        className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
+                        className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold ${
                           isToday
                             ? "bg-accent text-on-accent"
                             : "text-foreground"
@@ -282,7 +289,7 @@ export default function KalenderPage() {
                       </span>
                   <div className="mt-0.5 space-y-0.5">
                     {dayKegiatan.length === 1 && dayKegiatan[0].jenis === "libur" ? (
-                      <span className="block text-center text-[10px] font-bold text-muted">—</span>
+                      <span className="block text-center text-[10px] font-semibold text-muted">—</span>
                     ) : (
                       <>
                         {dayKegiatan.filter((k) => k.jenis !== "libur").slice(0, 2).map((k) => (
@@ -295,7 +302,7 @@ export default function KalenderPage() {
                           </div>
                         ))}
                         {dayKegiatan.filter((k) => k.jenis !== "libur").length > 2 && (
-                          <span className="block text-center text-[9px] font-bold text-muted">
+                          <span className="block text-center text-[9px] font-semibold text-muted">
                             +{dayKegiatan.filter((k) => k.jenis !== "libur").length - 2} lagi
                           </span>
                         )}
@@ -314,7 +321,7 @@ export default function KalenderPage() {
             <div className="card p-5">
               <div className="flex items-center justify-between border-b border-border pb-3">
                 <div>
-                  <h3 className="font-display text-sm font-bold uppercase tracking-wide text-foreground">
+                  <h3 className="text-[13px] font-semibold text-foreground">
                     {selectedDate}
                   </h3>
                   <p className="text-xs text-muted">
@@ -323,7 +330,7 @@ export default function KalenderPage() {
                 </div>
                 <button
                   onClick={() => openAddForm(selectedDate)}
-                  className="btn btn-secondary min-h-[44px] px-2.5 py-1 text-xs font-bold"
+                  className="btn btn-secondary min-h-[44px] px-2.5 py-1 text-xs font-semibold"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Tambah
@@ -367,7 +374,7 @@ export default function KalenderPage() {
           {/* List View */}
           {viewMode === "list" && (
             <div className="card p-5">
-              <h3 className="font-display text-sm font-bold uppercase tracking-wide text-foreground">
+              <h3 className="text-[13px] font-semibold text-foreground">
                 Semua Kegiatan
               </h3>
               {allSorted.filter((k) => k.jenis !== "libur").length === 0 ? (
@@ -377,10 +384,10 @@ export default function KalenderPage() {
                   {allSorted.filter((k) => k.jenis !== "libur").map((k) => (
                     <div key={k.id} className="flex items-start gap-3 rounded-lg border border-border p-3">
                       <div className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-lg border border-border bg-surface-2">
-                        <span className="text-[10px] font-bold uppercase text-muted">
+                        <span className="eyebrow text-muted">
                           {MONTH_NAMES[parseTanggal(k.tanggal).m - 1].slice(0, 3)}
                         </span>
-                        <span className="text-sm font-extrabold text-foreground leading-tight">
+                        <span className="text-sm font-semibold text-foreground leading-tight">
                           {parseTanggal(k.tanggal).d}
                         </span>
                       </div>
@@ -413,7 +420,7 @@ export default function KalenderPage() {
 
       {/* Legend */}
       <div className="flex flex-wrap items-center gap-3">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-muted">Keterangan:</span>
+        <span className="eyebrow text-muted">Keterangan:</span>
         {JENIS_KEGIATAN_OPTIONS.filter((j) => j.value !== "libur").map((j) => (
           <span key={j.value} className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
             <span className={`inline-block h-2.5 w-2.5 rounded-full ${j.dot}`} />
@@ -425,9 +432,9 @@ export default function KalenderPage() {
       {/* Form Modal */}
       {formOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/50 p-4">
-          <div className="card w-full max-w-md p-6 shadow-lg">
+          <div className="card w-full max-w-md p-6">
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-base font-extrabold uppercase tracking-tight text-foreground">
+              <h3 className="text-[15px] font-semibold text-foreground">
                 {editId ? "Edit Kegiatan" : "Tambah Kegiatan"}
               </h3>
               <button onClick={() => setFormOpen(false)} className="btn btn-ghost min-h-[44px] min-w-[44px] p-2">
@@ -475,11 +482,11 @@ export default function KalenderPage() {
                       <button
                         key={j.value}
                         onClick={() => setFormJenis(j.value)}
-                        className={`flex items-center gap-2 rounded-lg border-2 px-3 py-2.5 text-left text-xs font-bold uppercase tracking-wide transition-all ${
+                        className={`flex items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-[12px] font-semibold transition-colors ${
                           isActive ? j.active : j.idle
                         }`}
                       >
-                        <span className={`inline-block h-2.5 w-2.5 shrink-0 rounded-full ${j.dot} ${isActive ? "ring-2 ring-white/50" : ""}`} />
+                        <span className={`inline-block h-2.5 w-2.5 shrink-0 rounded-full ${j.dot} ${isActive ? "ring-1 ring-white/50" : ""}`} />
                         {j.label}
                         {isActive && (
                           <svg className="ml-auto h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -494,10 +501,10 @@ export default function KalenderPage() {
             </div>
 
             <div className="mt-5 flex items-center justify-end gap-2">
-              <button onClick={() => setFormOpen(false)} className="btn btn-secondary min-h-[44px] px-3 py-1.5 text-xs font-bold">
+              <button onClick={() => setFormOpen(false)} className="btn btn-secondary min-h-[44px] px-3 py-1.5 text-xs font-semibold">
                 Batal
               </button>
-              <button onClick={handleSave} className="btn btn-primary min-h-[44px] px-3 py-1.5 text-xs font-bold">
+              <button onClick={handleSave} className="btn btn-primary min-h-[44px] px-3 py-1.5 text-xs font-semibold">
                 {editId ? "Simpan" : "Tambah"}
               </button>
             </div>
@@ -508,16 +515,16 @@ export default function KalenderPage() {
       {/* Delete Confirm Modal */}
       {deleteId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/50 p-4">
-          <div className="card w-full max-w-sm p-6 shadow-lg">
-            <h3 className="font-display text-base font-extrabold uppercase tracking-tight text-foreground">
+          <div className="card w-full max-w-sm p-6">
+            <h3 className="text-[15px] font-semibold text-foreground">
               Hapus Kegiatan?
             </h3>
             <p className="mt-1 text-xs text-muted">Tindakan ini tidak dapat dibatalkan.</p>
             <div className="mt-5 flex items-center justify-end gap-2">
-              <button onClick={() => setDeleteId(null)} className="btn btn-secondary min-h-[44px] px-3 py-1.5 text-xs font-bold">
+              <button onClick={() => setDeleteId(null)} className="btn btn-secondary min-h-[44px] px-3 py-1.5 text-xs font-semibold">
                 Batal
               </button>
-              <button onClick={() => handleDelete(deleteId)} className="btn btn-danger min-h-[44px] px-3 py-1.5 text-xs font-bold">
+              <button onClick={() => handleDelete(deleteId)} className="btn btn-danger min-h-[44px] px-3 py-1.5 text-xs font-semibold">
                 Hapus
               </button>
             </div>

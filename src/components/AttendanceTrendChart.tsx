@@ -99,7 +99,7 @@ export default function AttendanceTrendChart({
 
   if (records.length === 0 || (activeMonth && chartData.length === 0)) {
     return (
-      <div className="rounded-xl border-2 border-dashed border-border py-8 text-center">
+      <div className="rounded-xl border border-dashed border-border py-8 text-center">
         <BarChart2 className="mx-auto h-8 w-8 text-muted" />
         <p className="mt-2 text-xs font-medium text-muted">Belum ada data riwayat kehadiran.</p>
       </div>
@@ -133,9 +133,9 @@ export default function AttendanceTrendChart({
       {/* Month selector */}
       {availableMonths.length > 0 && (
         <div className="flex items-center gap-2 border-b border-border pb-3">
-          <span className="text-xs font-bold text-muted">Bulan:</span>
+          <span className="text-xs font-semibold text-muted">Bulan:</span>
           <select
-            className="select min-h-[44px] py-1 text-xs font-bold"
+            className="select min-h-[44px] py-1 text-xs font-semibold"
             value={activeMonth}
             onChange={(e) => setSelectedMonth(e.target.value)}
           >
@@ -145,7 +145,7 @@ export default function AttendanceTrendChart({
               </option>
             ))}
           </select>
-          <span className="ml-auto text-[10px] font-bold text-muted">
+          <span className="ml-auto text-[10px] font-semibold text-muted">
             {chartData.length} Hari Pertemuan
           </span>
         </div>
@@ -198,9 +198,9 @@ export default function AttendanceTrendChart({
               const isHovered = hoveredItem?.id === d.id;
 
               // Color based on rate
-              let barColor = "fill-emerald-500";
+              let barColor = "fill-present";
               if (d.rate < 60) barColor = "fill-danger";
-              else if (d.rate < 80) barColor = "fill-amber-400";
+              else if (d.rate < 80) barColor = "fill-warn";
 
               return (
                 <g
@@ -223,7 +223,7 @@ export default function AttendanceTrendChart({
                     x={x + barW / 2}
                     y={padT + innerH - h - 6}
                     textAnchor="middle"
-                    className="fill-foreground text-[10px] font-extrabold tabular-nums"
+                    className="fill-foreground text-[10px] font-semibold tabular-nums"
                   >
                     {d.rate}%
                   </text>
@@ -254,7 +254,7 @@ export default function AttendanceTrendChart({
                   cx={x}
                   cy={y}
                   r={isHovered ? 5 : 3.5}
-                  className={`fill-surface stroke-2 transition-all ${
+                  className={`fill-surface stroke-2 transition-colors ${
                     isHovered ? "stroke-accent" : "stroke-accent/60"
                   }`}
                 />
@@ -270,7 +270,7 @@ export default function AttendanceTrendChart({
                   x={x}
                   y={chartH - 14}
                   textAnchor="middle"
-                  className="fill-foreground text-[10px] font-bold"
+                  className="fill-foreground text-[10px] font-semibold"
                 >
                   {d.label}
                 </text>
@@ -281,13 +281,13 @@ export default function AttendanceTrendChart({
       )}
 
       {/* Legend */}
-      <div className="flex items-center justify-center gap-4 text-[10px] font-bold uppercase tracking-wide text-muted">
+      <div className="flex items-center justify-center gap-4 eyebrow text-muted">
         <span className="flex items-center gap-1.5">
-          <span className="inline-block h-2.5 w-4 rounded-sm bg-emerald-500 opacity-60" />
+          <span className="inline-block h-2.5 w-4 rounded-sm bg-present opacity-60" />
           Hadir
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="inline-block h-2.5 w-4 rounded-sm bg-amber-400 opacity-60" />
+          <span className="inline-block h-2.5 w-4 rounded-sm bg-warn opacity-60" />
           Kurang (60-79%)
         </span>
         <span className="flex items-center gap-1.5">
@@ -302,39 +302,39 @@ export default function AttendanceTrendChart({
 
       {/* Tooltip card */}
       {hoveredItem ? (
-        <div className="rounded-xl border-2 border-accent/40 bg-accent/5 p-3.5 transition-all">
+        <div className="rounded-xl border border-accent/40 bg-accent/5 p-3.5 transition-colors">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
-            <span className="text-xs font-extrabold uppercase tracking-wide text-foreground">
+            <span className="text-[12px] font-semibold text-foreground">
               {hoveredItem.fullLabel}
             </span>
-            <span className="badge bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 font-extrabold text-xs">
+            <span className="badge bg-present/15 text-present font-semibold text-xs">
               Kehadiran: {hoveredItem.rate}%
             </span>
           </div>
           <div className="mt-2.5 grid grid-cols-3 gap-2 text-center sm:grid-cols-6 text-xs">
             <div className="rounded-lg bg-surface p-2 border border-border">
               <p className="text-[10px] text-muted">Total</p>
-              <p className="font-bold text-foreground tabular-nums">{hoveredItem.total}</p>
+              <p className="font-semibold text-foreground tabular-nums">{hoveredItem.total}</p>
             </div>
             <div className="rounded-lg bg-surface p-2 border border-border">
-              <p className="text-[10px] text-emerald-600 dark:text-emerald-300">Hadir</p>
-              <p className="font-bold text-emerald-600 dark:text-emerald-300 tabular-nums">{hoveredItem.hadir}</p>
+              <p className="text-[10px] text-present">Hadir</p>
+              <p className="font-semibold text-present tabular-nums">{hoveredItem.hadir}</p>
             </div>
             <div className="rounded-lg bg-surface p-2 border border-border">
-              <p className="text-[10px] text-amber-600 dark:text-amber-300">Sakit</p>
-              <p className="font-bold text-amber-600 dark:text-amber-300 tabular-nums">{hoveredItem.sakit}</p>
+              <p className="text-[10px] text-warn">Sakit</p>
+              <p className="font-semibold text-warn tabular-nums">{hoveredItem.sakit}</p>
             </div>
             <div className="rounded-lg bg-surface p-2 border border-border">
               <p className="text-[10px] text-accent">Izin</p>
-              <p className="font-bold text-accent tabular-nums">{hoveredItem.izin}</p>
+              <p className="font-semibold text-accent tabular-nums">{hoveredItem.izin}</p>
             </div>
             <div className="rounded-lg bg-surface p-2 border border-border">
               <p className="text-[10px] text-danger">Alfa</p>
-              <p className="font-bold text-danger tabular-nums">{hoveredItem.alfa}</p>
+              <p className="font-semibold text-danger tabular-nums">{hoveredItem.alfa}</p>
             </div>
             <div className="rounded-lg bg-surface p-2 border border-border">
               <p className="text-[10px] text-accent">Kas</p>
-              <p className="font-bold text-foreground tabular-nums">{formatRupiah(hoveredItem.kas)}</p>
+              <p className="font-semibold text-foreground tabular-nums">{formatRupiah(hoveredItem.kas)}</p>
             </div>
           </div>
         </div>

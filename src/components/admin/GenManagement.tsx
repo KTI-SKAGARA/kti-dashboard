@@ -73,7 +73,7 @@ export default function GenManagement({ gens, loading, onGensChanged, showToast 
     <div className="card mt-5 p-6 sm:p-8">
       <div className="flex items-center gap-2">
         <GraduationCap className="h-4 w-4 text-accent" />
-        <h2 className="font-display text-sm font-bold uppercase tracking-wide text-foreground">Kelola Gen</h2>
+        <h2 className="text-[13px] font-semibold text-foreground">Kelola Gen</h2>
       </div>
       <p className="mt-1 text-xs font-medium text-muted">
         Masukkan nomor gen (misal: 13). Tab sheet &quot;GEN 13&quot; akan dibuat otomatis.
@@ -113,7 +113,7 @@ export default function GenManagement({ gens, loading, onGensChanged, showToast 
 
     {/* Daftar Gen */}
     <div className="card mt-4 p-6 sm:p-8">
-      <h2 className="font-display text-sm font-bold uppercase tracking-wide text-foreground">Daftar Gen</h2>
+      <h2 className="text-[13px] font-semibold text-foreground">Daftar Gen</h2>
       <p className="mt-1 text-xs font-medium text-muted">
         Gen aktif tampil di filter &quot;Semua Gen&quot;. Gen lulus tersembunyi dari filter utama tapi data tetap tersimpan.
       </p>
@@ -138,15 +138,15 @@ export default function GenManagement({ gens, loading, onGensChanged, showToast 
               {gens.map((g) => (
                 <tr key={g.gen}>
                   <td>
-                    <span className={`badge font-display font-extrabold text-sm ${getGenBadgeColor(g.gen)}`}>
+                    <span className={`badge font-semibold text-sm ${getGenBadgeColor(g.gen)}`}>
                       Gen {g.gen}
                     </span>
                   </td>
                   <td>
                     {g.status === "aktif" ? (
-                      <span className="badge border-emerald-500/40 bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">Aktif</span>
+                      <span className="badge border-present/40 bg-present/15 text-present">Aktif</span>
                     ) : (
-                      <span className="badge border-amber-400/40 bg-amber-400/15 text-amber-600 dark:text-amber-300">Lulus</span>
+                      <span className="badge border-warn/40 bg-warn/15 text-warn">Lulus</span>
                     )}
                   </td>
                   <td className="text-right">
@@ -155,7 +155,7 @@ export default function GenManagement({ gens, loading, onGensChanged, showToast 
                         onClick={() => handleToggleLulus(g.gen, g.status)}
                         disabled={submitting}
                         className={`btn btn-ghost min-h-[44px] px-3 py-2 text-sm ${
-                          g.status === "aktif" ? "hover:!text-gold" : "hover:!text-emerald-500"
+                          g.status === "aktif" ? "hover:!text-gold" : "hover:!text-present"
                         }`}
                       >
                         {g.status === "aktif" ? (

@@ -66,26 +66,26 @@ export default function StudentKasModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-0 sm:p-4 backdrop-blur-md animate-fade-in">
-      <div className="relative flex max-h-[92vh] sm:max-h-[90vh] w-full max-w-2xl flex-col rounded-t-3xl sm:rounded-3xl border border-border/80 bg-surface shadow-2xl p-5 sm:p-6 overflow-hidden pb-8 sm:pb-6">
+    <div className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-foreground/45 p-0 sm:items-center sm:p-4">
+      <div className="modal-panel relative flex max-h-[92vh] w-full max-w-2xl flex-col rounded-t-none border border-border/80 bg-surface p-5 pb-8 sm:max-h-[90vh] sm:rounded-none sm:p-6 sm:pb-6 overflow-hidden">
         {/* Mobile Drag Indicator Pill */}
-        <div className="mx-auto mb-2 h-1.5 w-12 rounded-full bg-border sm:hidden" />
+        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-border-strong sm:hidden" />
 
         {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b border-border/70 pb-3 sm:pb-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-2xl border border-accent/30 bg-accent/10 shadow-xs">
+            <div className="flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-2xl border border-accent/30 bg-accent/10">
               <User className="h-5 w-5 sm:h-6 sm:w-6 text-accent" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <h3 className="font-display text-base sm:text-lg font-black uppercase tracking-tight text-foreground">
+                <h3 className="text-base sm:text-[17px] font-semibold text-foreground">
                   {student.nama}
                 </h3>
-                <span className={`badge text-[9px] sm:text-[10px] font-bold ${getGenBadgeColor(student.gen)}`}>
+                <span className={`badge text-[9px] sm:text-[10px] font-semibold ${getGenBadgeColor(student.gen)}`}>
                   Gen {student.gen}
                 </span>
-                <span className="badge bg-surface-alt/80 text-foreground text-[9px] sm:text-[10px] font-semibold border border-border/60">
+                <span className="badge bg-surface-2/80 text-foreground text-[9px] sm:text-[10px] font-semibold border border-border/60">
                   {student.kelas}
                 </span>
               </div>
@@ -96,7 +96,7 @@ export default function StudentKasModal({
           </div>
           <button
             onClick={onClose}
-            className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl text-muted transition-colors hover:bg-surface-alt/80 hover:text-foreground active:scale-95"
+            className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl text-muted transition-colors hover:bg-surface-2/80 hover:text-foreground active:scale-95"
             aria-label="Tutup modal"
           >
             <X className="h-5 w-5" />
@@ -104,14 +104,14 @@ export default function StudentKasModal({
         </div>
 
         {/* Status Card Banner — Double-Bezel Architecture */}
-        <div className="mt-3.5 rounded-2xl border border-border/80 bg-surface-alt/40 p-1.5 shadow-xs">
+        <div className="mt-3.5 rounded-2xl border border-border/80  p-1.5">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/60 bg-surface p-3 sm:p-3.5">
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted">
+              <span className="eyebrow text-muted">
                 Status Saldo Kas:
               </span>
               <div className="mt-1 flex flex-wrap items-center gap-2">
-                <span className={`badge border px-2.5 py-0.5 text-xs font-bold ${student.statusBadge}`}>
+                <span className={`badge border px-2.5 py-0.5 text-xs font-semibold ${student.statusBadge}`}>
                   {student.statusText}
                 </span>
                 {student.currentSurplus > 0 && student.coveredWeeksCount > 0 && (
@@ -131,7 +131,7 @@ export default function StudentKasModal({
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <button
                 onClick={handleOpenWhatsApp}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-xs transition-all duration-200 hover:bg-emerald-700 active:scale-[0.97]"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-present px-3 py-1.5 text-xs font-semibold text-white transition-colors duration-200 hover:bg-present"
                 title="Buka aplikasi WhatsApp langsung dengan format tagihan siap kirim"
               >
                 <MessageCircle className="h-3.5 w-3.5" />
@@ -139,13 +139,13 @@ export default function StudentKasModal({
               </button>
               <button
                 onClick={handleCopyWhatsApp}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-border/80 bg-surface-alt/60 px-3 py-1.5 text-xs font-bold text-foreground transition-all duration-200 hover:bg-surface-2 active:scale-[0.97]"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-border/80 bg-surface-2/60 px-3 py-1.5 text-xs font-semibold text-foreground transition-colors duration-200 hover:bg-surface-2"
                 title="Salin pesan tagihan siap kirim ke WhatsApp"
               >
                 {copied ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-emerald-500" />
-                    <span className="text-emerald-600 dark:text-emerald-400">Tersalin!</span>
+                    <Check className="h-3.5 w-3.5 text-present" />
+                    <span className="text-present">Tersalin!</span>
                   </>
                 ) : (
                   <>
@@ -157,7 +157,7 @@ export default function StudentKasModal({
               {onAddPayment && (
                 <button
                   onClick={() => onAddPayment(student)}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-accent px-3 py-1.5 text-xs font-bold text-accent-foreground shadow-xs transition-all duration-200 hover:brightness-105 active:scale-[0.97]"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent transition-colors duration-200 hover:bg-accent-hover"
                 >
                   <Coins className="h-3.5 w-3.5" />
                   <span>Kustom</span>
@@ -171,7 +171,7 @@ export default function StudentKasModal({
         {onQuickPay && (
           <div className="mt-2.5 rounded-2xl border border-accent/20 bg-accent/5 p-2 sm:p-2.5">
             <div className="flex items-center justify-between gap-2 pb-1.5 px-1">
-              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-accent flex items-center gap-1.5">
+              <span className="text-[10px] sm:eyebrow text-accent flex items-center gap-1.5">
                 <Coins className="h-3.5 w-3.5" />
                 1-Tap Bayar Cepat:
               </span>
@@ -181,7 +181,7 @@ export default function StudentKasModal({
               <button
                 disabled={quickPaying}
                 onClick={() => handleQuickPay(2000)}
-                className="inline-flex min-h-[44px] flex-col items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300 transition-all hover:bg-emerald-500/20 active:scale-[0.96] disabled:opacity-50"
+                className="inline-flex min-h-[44px] flex-col items-center justify-center rounded-xl border border-present/30 bg-present/10 px-2 py-1 text-xs font-semibold text-present transition-colors hover:bg-present/20 disabled:opacity-50"
               >
                 {quickPaying ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -195,7 +195,7 @@ export default function StudentKasModal({
               <button
                 disabled={quickPaying}
                 onClick={() => handleQuickPay(4000)}
-                className="inline-flex min-h-[44px] flex-col items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-xs font-bold text-amber-700 dark:text-amber-300 transition-all hover:bg-amber-500/20 active:scale-[0.96] disabled:opacity-50"
+                className="inline-flex min-h-[44px] flex-col items-center justify-center rounded-xl border border-warn/30 bg-warn/10 px-2 py-1 text-xs font-semibold text-warn transition-colors hover:bg-warn/20 disabled:opacity-50"
               >
                 {quickPaying ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -209,7 +209,7 @@ export default function StudentKasModal({
               <button
                 disabled={quickPaying}
                 onClick={() => handleQuickPay(10000)}
-                className="inline-flex min-h-[44px] flex-col items-center justify-center rounded-xl border border-sky-500/30 bg-sky-500/10 px-2 py-1 text-xs font-bold text-sky-700 dark:text-sky-300 transition-all hover:bg-sky-500/20 active:scale-[0.96] disabled:opacity-50"
+                className="inline-flex min-h-[44px] flex-col items-center justify-center rounded-xl border border-info/30 bg-info/10 px-2 py-1 text-xs font-semibold text-info transition-colors hover:bg-info/20 disabled:opacity-50"
               >
                 {quickPaying ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -226,28 +226,28 @@ export default function StudentKasModal({
 
         {/* Quick KPI stats row */}
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <div className="rounded-xl border border-border/70 bg-surface-alt/30 p-3">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted">Hadir / Total</span>
-            <p className="mt-1 text-base font-extrabold text-foreground">
+          <div className="rounded-xl border border-border/70 bg-surface-2/30 p-3">
+            <span className="eyebrow text-muted">Hadir / Total</span>
+            <p className="mt-1 text-base font-semibold text-foreground">
               {student.totalHadir} <span className="text-xs font-normal text-muted">/ {student.totalMeetings} mgg</span>
             </p>
           </div>
-          <div className="rounded-xl border border-border/70 bg-surface-alt/30 p-3">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted">Total Dibayar</span>
-            <p className="mt-1 text-base font-extrabold text-accent font-mono">
+          <div className="rounded-xl border border-border/70 bg-surface-2/30 p-3">
+            <span className="eyebrow text-muted">Total Dibayar</span>
+            <p className="mt-1 text-base font-semibold text-accent font-mono">
               {formatRupiah(student.totalPaid)}
             </p>
           </div>
-          <div className="rounded-xl border border-border/70 bg-surface-alt/30 p-3">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted">Total Kewajiban</span>
-            <p className="mt-1 text-base font-extrabold text-foreground font-mono">
+          <div className="rounded-xl border border-border/70 bg-surface-2/30 p-3">
+            <span className="eyebrow text-muted">Total Kewajiban</span>
+            <p className="mt-1 text-base font-semibold text-foreground font-mono">
               {formatRupiah(student.totalRequired)}
             </p>
           </div>
-          <div className="rounded-xl border border-border/70 bg-surface-alt/30 p-3">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted">Saldo Lebih Aktif</span>
-            <p className={`mt-1 text-base font-extrabold font-mono ${
-              student.currentSurplus > 0 ? "text-amber-500" : "text-muted"
+          <div className="rounded-xl border border-border/70 bg-surface-2/30 p-3">
+            <span className="eyebrow text-muted">Saldo Lebih Aktif</span>
+            <p className={`mt-1 text-base font-semibold font-mono ${
+              student.currentSurplus > 0 ? "text-warn" : "text-muted"
             }`}>
               {formatRupiah(student.currentSurplus)}
             </p>
@@ -257,7 +257,7 @@ export default function StudentKasModal({
         {/* Timeline & Meeting History list */}
         <div className="mt-4 flex-1 overflow-y-auto pr-1 space-y-2.5">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-bold uppercase tracking-wide text-muted">
+            <p className="text-[12px] font-semibold text-muted">
               Alur Alihan Kas per Pertemuan (Kronologis)
             </p>
             <span className="text-[10px] text-muted">
@@ -276,7 +276,7 @@ export default function StudentKasModal({
                 className="relative rounded-xl border border-border bg-surface p-3.5 transition-colors hover:border-accent/40"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/50 pb-2">
-                  <div className="flex items-center gap-2 font-mono text-xs font-bold text-foreground">
+                  <div className="flex items-center gap-2 font-mono text-xs font-semibold text-foreground">
                     <Calendar className="h-3.5 w-3.5 text-muted" />
                     <span>{m.tanggal}</span>
                     <span className="text-[11px] font-normal text-muted font-sans">
@@ -288,7 +288,7 @@ export default function StudentKasModal({
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <span className={`badge border text-[10px] font-bold ${m.badgeClass}`}>
+                    <span className={`badge border text-[10px] font-semibold ${m.badgeClass}`}>
                       {m.statusLabel}
                     </span>
                     {onEditMeeting && (
@@ -308,16 +308,16 @@ export default function StudentKasModal({
                 <div className="mt-2.5 space-y-1.5 text-xs">
                   <p className="text-foreground font-medium flex items-center gap-1.5">
                     {m.status === "BAYAR_LEBIH" && (
-                      <Sparkles className="h-3.5 w-3.5 text-amber-500 shrink-0" />
+                      <Sparkles className="h-3.5 w-3.5 text-warn shrink-0" />
                     )}
                     {m.status === "LUNAS_ALIHAN" && (
-                      <ArrowRight className="h-3.5 w-3.5 text-blue-500 shrink-0" />
+                      <ArrowRight className="h-3.5 w-3.5 text-info shrink-0" />
                     )}
                     {m.status === "MENUNGGAK" && (
                       <AlertTriangle className="h-3.5 w-3.5 text-danger shrink-0" />
                     )}
                     {m.status === "KURANG" && (
-                      <AlertTriangle className="h-3.5 w-3.5 text-amber-500 shrink-0" />
+                      <AlertTriangle className="h-3.5 w-3.5 text-warn shrink-0" />
                     )}
                     <span>{m.explanation}</span>
                   </p>
@@ -332,7 +332,7 @@ export default function StudentKasModal({
                     {m.carriedFromPrevious > 0 && (
                       <span>
                         Alihan masuk dari mgg lalu:{" "}
-                        <strong className="text-blue-500 font-mono">
+                        <strong className="text-info font-mono">
                           +{formatRupiah(m.carriedFromPrevious)}
                         </strong>
                       </span>
@@ -346,7 +346,7 @@ export default function StudentKasModal({
                     {m.carriedToNext > 0 && (
                       <span>
                         Dialihkan ke mgg selanjutnya:{" "}
-                        <strong className="text-amber-500 font-mono font-bold">
+                        <strong className="text-warn font-mono font-semibold">
                           +{formatRupiah(m.carriedToNext)}
                         </strong>
                       </span>
@@ -354,7 +354,7 @@ export default function StudentKasModal({
                     {m.shortage > 0 && (
                       <span>
                         Kekurangan:{" "}
-                        <strong className="text-danger font-mono font-bold">
+                        <strong className="text-danger font-mono font-semibold">
                           {formatRupiah(m.shortage)}
                         </strong>
                       </span>

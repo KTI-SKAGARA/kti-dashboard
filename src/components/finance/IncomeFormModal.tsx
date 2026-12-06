@@ -60,7 +60,7 @@ function IncomeFormInner({
   return (
     <div className="card w-full max-w-md p-6">
       <div className="flex items-center justify-between">
-        <h3 className="font-display text-sm font-bold uppercase text-foreground">
+        <h3 className="text-sm font-semibold uppercase text-foreground">
           {income ? "Edit Pemasukan" : "Tambah Pemasukan"}
         </h3>
         <button onClick={onClose} className="rounded p-1 hover:bg-surface-2">
@@ -159,7 +159,7 @@ export default function IncomeFormModal({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/45 p-4">
       <IncomeFormInner
         key={income?.id || "new"}
         income={income}

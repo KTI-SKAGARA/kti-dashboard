@@ -121,9 +121,9 @@ export default function WhatsAppRekapModal({
     lines.push(`_${SCHOOL_NAME}_`);
     lines.push(`━━━━━━━━━━━━━━━━━━━━`);
     lines.push(`📅 *Per Tanggal:* ${today}`);
-    lines.push(`🏷️ *Angkatan / Kelas:* ${genLabel} (${kelasLabel})`);
+    lines.push(`🏷*Angkatan / Kelas:* ${genLabel} (${kelasLabel})`);
     if (meetingDates.length > 0) {
-      lines.push(`📌 *Total Pertemuan Terlaksana:* ${meetingDates.length} Kali (Terakhir: ${lastDate})`);
+      lines.push(`*Total Pertemuan Terlaksana:* ${meetingDates.length} Kali (Terakhir: ${lastDate})`);
       lines.push(`💵 *Kewajiban Kas / Pertemuan:* ${formatRupiah(nominalRutin)}`);
     }
     lines.push(`━━━━━━━━━━━━━━━━━━━━`);
@@ -140,7 +140,7 @@ export default function WhatsAppRekapModal({
     // Section 2: Student List based on mode
     lines.push(``);
     if (mode === "tunggakan") {
-      lines.push(`⚠️ *DAFTAR TUNGGAKAN KAS:*`);
+      lines.push(`*DAFTAR TUNGGAKAN KAS:*`);
       if (cohortStats.debtors.length === 0) {
         lines.push(`🎉 *Luar biasa! Tidak ada tunggakan kas pada kategori ini. Semua anggota Lunas.*`);
       } else {
@@ -157,20 +157,20 @@ export default function WhatsAppRekapModal({
         lines.push(`_Tidak ada siswa tercatat pada filter ini._`);
       } else {
         filteredStudents.forEach((s, idx) => {
-          let badge = "✅ Lunas";
+          let badge = "Lunas";
           if (s.status === "MENUNGGAK") {
-            badge = `⚠️ Nunggak ${formatRupiah(s.currentDebt)}`;
+            badge = `Nunggak ${formatRupiah(s.currentDebt)}`;
           } else if (s.status === "KURANG") {
-            badge = `🟠 Kurang ${formatRupiah(s.currentDebt)}`;
+            badge = `Kurang ${formatRupiah(s.currentDebt)}`;
           } else if (s.status === "LEBIH") {
-            badge = `🌟 Lebih ${formatRupiah(s.currentSurplus)}`;
+            badge = `Lebih ${formatRupiah(s.currentSurplus)}`;
           }
           lines.push(`${idx + 1}. ${s.nama} (${s.kelas || "—"}) — ${badge}`);
         });
       }
     } else {
       // Ringkasan mode - just a polite encouragement
-      lines.push(`ℹ️ *CATATAN:*`);
+      lines.push(`ℹ*CATATAN:*`);
       lines.push(`Diharapkan kas ini digunakan untuk kelancaran kegiatan, perlengkapan project, dan konsumsi ekskul KTI.`);
     }
 
@@ -185,7 +185,7 @@ export default function WhatsAppRekapModal({
       lines.push(`⏰ *Batas Pelunasan:* ${deadlineText.trim()}`);
     }
     lines.push(``);
-    lines.push(`Terima kasih atas kerja sama dan kontribusi teman-teman semua! 🙏✨`);
+    lines.push(`Terima kasih atas kerja sama dan kontribusi teman-teman semua! 🙏`);
     lines.push(`_Sistem Absensi & Kas Otomatis KTI SKAGARA_`);
 
     return lines.join("\n");
@@ -234,21 +234,21 @@ export default function WhatsAppRekapModal({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-3 sm:p-4 backdrop-blur-xs animate-fade-in">
+    <div className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-foreground/45 p-3 sm:p-4">
       <div
-        className="relative w-full max-w-3xl overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl transition-all"
+        className="modal-panel relative w-full max-w-3xl overflow-hidden rounded-sm border border-border bg-surface transition-colors"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-border bg-surface-alt/40 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-border  px-5 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-present/15 text-present border border-present/30">
               <MessageSquare className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="font-display text-base font-extrabold uppercase tracking-tight text-foreground flex items-center gap-2">
+              <h2 className="text-[15px] font-semibold text-foreground flex items-center gap-2">
                 <span>Broadcast Rekap Kas</span>
-                <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="rounded-full bg-present/20 px-2 py-0.5 text-[10px] font-semibold text-present">
                   WhatsApp
                 </span>
               </h2>
@@ -271,7 +271,7 @@ export default function WhatsAppRekapModal({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {/* Angkatan Filter */}
             <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-muted mb-1 block">
+              <label className="eyebrow text-muted mb-1 block">
                 Pilih Angkatan
               </label>
               <select
@@ -290,7 +290,7 @@ export default function WhatsAppRekapModal({
 
             {/* Kelas Filter */}
             <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-muted mb-1 block">
+              <label className="eyebrow text-muted mb-1 block">
                 Pilih Kelas
               </label>
               <select
@@ -309,15 +309,15 @@ export default function WhatsAppRekapModal({
 
             {/* Mode Message */}
             <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-muted mb-1 block">
+              <label className="eyebrow text-muted mb-1 block">
                 Mode Pesan
               </label>
               <select
                 value={mode}
                 onChange={(e) => setMode(e.target.value as MessageMode)}
-                className="select !h-9 text-xs w-full font-bold text-accent"
+                className="select !h-9 text-xs w-full font-semibold text-accent"
               >
-                <option value="tunggakan">⚠️ Hanya Yang Nunggak (Tagihan)</option>
+                <option value="tunggakan">Hanya Yang Nunggak (Tagihan)</option>
                 <option value="lengkap">📋 Rekap Lengkap (Semua Siswa)</option>
                 <option value="ringkasan">📊 Ringkasan Global (Tanpa Nama)</option>
               </select>
@@ -325,20 +325,20 @@ export default function WhatsAppRekapModal({
           </div>
 
           {/* Quick Metrics Bar for Selected Target */}
-          <div className="grid grid-cols-3 gap-2 rounded-xl border border-border/80 bg-surface-alt/40 p-3 text-center">
+          <div className="grid grid-cols-3 gap-2 rounded-xl border border-border/80  p-3 text-center">
             <div>
-              <p className="text-[10px] font-bold uppercase text-muted">Siswa Sasaran</p>
-              <p className="font-mono text-sm font-black text-foreground">{cohortStats.totalStudents}</p>
+              <p className="eyebrow text-muted">Siswa Sasaran</p>
+              <p className="font-mono text-sm font-semibold text-foreground">{cohortStats.totalStudents}</p>
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase text-muted">Total Tunggakan</p>
-              <p className="font-mono text-sm font-black text-red-600 dark:text-red-400">
+              <p className="eyebrow text-muted">Total Tunggakan</p>
+              <p className="font-mono text-sm font-semibold text-danger dark:text-red-400">
                 {formatRupiah(cohortStats.totalDebt)}
               </p>
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase text-muted">Perlu Ditagih</p>
-              <p className="font-mono text-sm font-black text-amber-600 dark:text-amber-400">
+              <p className="eyebrow text-muted">Perlu Ditagih</p>
+              <p className="font-mono text-sm font-semibold text-warn">
                 {cohortStats.nunggakCount} Siswa
               </p>
             </div>
@@ -348,7 +348,7 @@ export default function WhatsAppRekapModal({
           <div className="space-y-2 rounded-xl border border-border/60 bg-surface-2/40 p-3">
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <div>
-                <label className="text-[10px] font-bold uppercase tracking-wider text-muted block mb-1">
+                <label className="eyebrow text-muted block mb-1">
                   Catatan Pembayaran (Rekening/E-wallet/Tunai)
                 </label>
                 <input
@@ -361,7 +361,7 @@ export default function WhatsAppRekapModal({
               </div>
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="text-[10px] font-bold uppercase tracking-wider text-muted">
+                  <label className="eyebrow text-muted">
                     Batas Waktu Pelunasan
                   </label>
                   <label className="flex items-center gap-1 text-[10px] text-muted cursor-pointer">
@@ -389,7 +389,7 @@ export default function WhatsAppRekapModal({
           {/* WhatsApp Live Preview Box */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-muted flex items-center gap-1.5">
+              <span className="eyebrow text-muted flex items-center gap-1.5">
                 <Sparkles className="h-3.5 w-3.5 text-accent" />
                 <span>Pratinjau Pesan WhatsApp</span>
               </span>
@@ -397,14 +397,14 @@ export default function WhatsAppRekapModal({
                 {generatedMessage.length} karakter
               </span>
             </div>
-            <div className="relative rounded-2xl border-2 border-emerald-500/30 bg-emerald-950/20 p-4 font-mono text-xs text-foreground/90 whitespace-pre-wrap leading-relaxed shadow-inner max-h-[300px] overflow-y-auto">
+            <div className="relative rounded-2xl border border-present/30 bg-present/20 p-4 font-mono text-xs text-foreground/90 whitespace-pre-wrap leading-relaxed shadow-inner max-h-[300px] overflow-y-auto">
               {generatedMessage}
             </div>
           </div>
         </div>
 
         {/* Modal Footer / Actions */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-surface-alt/40 px-5 py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border  px-5 py-3.5">
           <button
             type="button"
             onClick={onClose}
@@ -417,9 +417,9 @@ export default function WhatsAppRekapModal({
             <button
               type="button"
               onClick={handleCopy}
-              className={`btn min-h-[42px] px-4 text-xs font-bold transition-all ${
+              className={`btn min-h-[42px] px-4 text-xs font-semibold transition-colors ${
                 copied
-                  ? "bg-emerald-600 text-white border-emerald-600"
+                  ? "bg-present text-white border-present"
                   : "btn-outline border-border hover:bg-surface-2"
               }`}
             >
@@ -439,7 +439,7 @@ export default function WhatsAppRekapModal({
             <button
               type="button"
               onClick={handleOpenWhatsApp}
-              className="btn min-h-[42px] px-4 text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500 border-0 shadow-sm flex items-center gap-2"
+              className="btn min-h-[42px] px-4 text-xs font-semibold bg-present text-white hover:bg-present border-0 flex items-center gap-2"
             >
               <Share2 className="h-4 w-4" />
               <span>Buka di WhatsApp</span>

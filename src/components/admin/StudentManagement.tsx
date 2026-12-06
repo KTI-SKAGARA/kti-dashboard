@@ -65,10 +65,14 @@ export default function StudentManagement({ gens, showToast }: StudentManagement
   }, []);
 
   useEffect(() => {
+    // Muat daftar awal sekali saat komponen dipasang.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadProfiles();
   }, [loadProfiles]);
 
   useEffect(() => {
+    // Muat ulang saat filter angkatan berubah.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadProfiles(selectedGenFilter || undefined);
   }, [selectedGenFilter, loadProfiles]);
 
@@ -176,7 +180,7 @@ export default function StudentManagement({ gens, showToast }: StudentManagement
     <div className="card mt-5 p-6 sm:p-8">
       <div className="flex items-center gap-2">
         <Users className="h-4 w-4 text-accent" />
-        <h2 className="font-display text-sm font-bold uppercase tracking-wide text-foreground">Kelola Siswa</h2>
+        <h2 className="text-[13px] font-semibold text-foreground">Kelola Siswa</h2>
       </div>
       <p className="mt-1 text-xs font-medium text-muted">
         Kelola profil siswa per angkatan. Data ini digunakan untuk promosi kelas.
@@ -227,7 +231,7 @@ export default function StudentManagement({ gens, showToast }: StudentManagement
             className="btn btn-secondary min-h-[44px]"
             title="Pindah Angkatan Siswa"
           >
-            <ArrowRightLeft className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            <ArrowRightLeft className="h-4 w-4 text-present" />
             <span>Pindah Gen</span>
           </button>
 
@@ -320,7 +324,7 @@ export default function StudentManagement({ gens, showToast }: StudentManagement
                   <td className="text-muted tabular-nums">{i + 1}</td>
                   <td title={p.nama} className="max-w-[200px] truncate font-medium uppercase text-foreground">{p.nama}</td>
                   <td>
-                    <span className={`badge font-bold text-[10px] ${getGenBadgeColor(p.gen)}`}>
+                    <span className={`badge font-semibold text-[10px] ${getGenBadgeColor(p.gen)}`}>
                       {p.gen}
                     </span>
                   </td>
@@ -338,7 +342,7 @@ export default function StudentManagement({ gens, showToast }: StudentManagement
                         <button
                           onClick={handleUpdateKelas}
                           disabled={submitting}
-                          className="btn btn-ghost min-h-[44px] px-2 py-1 text-xs text-emerald-600"
+                          className="btn btn-ghost min-h-[44px] px-2 py-1 text-xs text-present"
                         >
                           Simpan
                         </button>
@@ -371,7 +375,7 @@ export default function StudentManagement({ gens, showToast }: StudentManagement
                       <button
                         onClick={() => setMoveGenModalData({ open: true, nama: p.nama, fromGen: p.gen })}
                         disabled={submitting}
-                        className="btn btn-ghost min-h-[38px] min-w-[38px] p-2 text-muted hover:!text-emerald-600 dark:hover:!text-emerald-400"
+                        className="btn btn-ghost min-h-[38px] min-w-[38px] p-2 text-muted hover:!text-present dark:hover:!text-present"
                         title={`Pindah Gen: ${p.nama}`}
                       >
                         <ArrowRightLeft className="h-4 w-4" />

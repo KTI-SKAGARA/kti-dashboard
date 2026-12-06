@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Pencil, Trash2, Loader2 } from "lucide-react";
+import { useUserRole } from "@/hooks/useUserRole";
+import { canDelete } from "@/lib/roles";
 import type { Income } from "@/types/finance";
 import { formatRupiah } from "@/lib/utils";
 
@@ -13,6 +15,7 @@ interface Props {
 }
 
 export default function IncomeTable({ incomes, loading, onEdit, onDelete }: Props) {
+  const bolehHapus = canDelete(useUserRole());
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const handleDelete = async (id: string) => {
@@ -55,12 +58,12 @@ export default function IncomeTable({ incomes, loading, onEdit, onDelete }: Prop
             <tr key={inc.id}>
               <td className="text-xs">{inc.tanggal}</td>
               <td>
-                <span className="badge bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 text-[10px]">
+                <span className="badge bg-present/10 text-present border border-present/20 text-[10px]">
                   {inc.category_nama || "-"}
                 </span>
               </td>
               <td className="max-w-[200px] truncate text-xs">{inc.deskripsi}</td>
-              <td className="text-right font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+              <td className="text-right font-mono text-xs font-semibold text-present">
                 +{formatRupiah(inc.nominal)}
               </td>
               <td>
@@ -72,18 +75,19 @@ export default function IncomeTable({ incomes, loading, onEdit, onDelete }: Prop
                   >
                     <Pencil className="h-3.5 w-3.5 text-muted" />
                   </button>
-                  <button
+                  {bolehHapus && (<button
                     onClick={() => handleDelete(inc.id)}
                     disabled={deletingId === inc.id}
-                    className="rounded p-1 hover:bg-red-50 dark:hover:bg-red-500/10"
+                    className="rounded p-1 hover:bg-danger/10"
                     title="Hapus"
                   >
                     {deletingId === inc.id ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin text-red-500" />
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-danger" />
                     ) : (
-                      <Trash2 className="h-3.5 w-3.5 text-red-500" />
+                      <Trash2 className="h-3.5 w-3.5 text-danger" />
                     )}
                   </button>
+                  )}
                 </div>
               </td>
             </tr>

@@ -36,27 +36,27 @@ export default function StudentDetailModal({
 
   const badge = (s: StatusAbsen) =>
     s === "Hadir"
-      ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300"
+      ? "bg-present/15 text-present"
       : s === "Sakit"
-      ? "bg-amber-500/15 text-amber-600 dark:text-amber-300"
+      ? "bg-warn/15 text-warn"
       : s === "Izin"
       ? "bg-accent/15 text-accent dark:text-accent"
       : "bg-danger/15 text-danger";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-0 sm:p-4 backdrop-blur-md animate-fade-in">
-      <div className="card flex max-h-[92vh] sm:max-h-[85vh] w-full max-w-lg flex-col rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 shadow-2xl pb-8 sm:pb-6 overflow-hidden">
+    <div className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-foreground/45 p-0 sm:items-center sm:p-4">
+      <div className="modal-panel card flex max-h-[92vh] w-full max-w-lg flex-col rounded-t-none p-5 pb-8 sm:max-h-[85vh] sm:rounded-none sm:p-6 sm:pb-6 overflow-hidden">
         {/* Mobile Drag Indicator Pill */}
-        <div className="mx-auto mb-2 h-1.5 w-12 rounded-full bg-border sm:hidden" />
+        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-border-strong sm:hidden" />
 
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-accent/40 bg-accent/15">
-              <User className="h-5 w-5 text-accent" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-accent/40 bg-accent/15">
+              <User className="h-5 w-5 text-accent" strokeWidth={1.75} />
             </div>
             <div>
-              <h3 className="font-display text-lg font-extrabold uppercase tracking-tight text-foreground">
+              <h3 className="text-[17px] font-semibold text-foreground">
                 {nama}
               </h3>
               <p className="mt-0.5 text-xs font-medium text-muted">
@@ -74,49 +74,49 @@ export default function StudentDetailModal({
 
         {/* Stats */}
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <div className="rounded-lg border-2 border-border bg-surface-2 p-2.5">
+          <div className="rounded-lg border border-border bg-surface-2 p-2.5">
             <div className="flex items-center gap-1.5">
               <BookOpen className="h-3.5 w-3.5 text-muted" />
-              <p className="text-[10px] font-bold uppercase tracking-wide text-muted">
+              <p className="eyebrow text-muted">
                 Pertemuan
               </p>
             </div>
-            <p className="mt-1 text-sm font-extrabold text-foreground tabular-nums">
+            <p className="mt-1 text-sm font-semibold text-foreground tabular-nums">
               {total}
             </p>
           </div>
 
-          <div className="rounded-lg border-2 border-border bg-surface-2 p-2.5">
+          <div className="rounded-lg border border-border bg-surface-2 p-2.5">
             <div className="flex items-center gap-1.5">
               <TrendingUp className="h-3.5 w-3.5 text-muted" />
-              <p className="text-[10px] font-bold uppercase tracking-wide text-muted">
+              <p className="eyebrow text-muted">
                 Kehadiran
               </p>
             </div>
-            <p className="mt-1 text-sm font-extrabold text-foreground tabular-nums">
+            <p className="mt-1 text-sm font-semibold text-foreground tabular-nums">
               {rate}%
             </p>
           </div>
 
-          <div className="rounded-lg border-2 border-border bg-surface-2 p-2.5">
+          <div className="rounded-lg border border-border bg-surface-2 p-2.5">
             <div className="flex items-center gap-1.5">
               <Coins className="h-3.5 w-3.5 text-muted" />
-              <p className="text-[10px] font-bold uppercase tracking-wide text-muted">
+              <p className="eyebrow text-muted">
                 Kas & Status
               </p>
             </div>
             <div className="mt-1 flex flex-col items-start gap-1">
-              <span className="text-sm font-extrabold text-foreground tabular-nums">
+              <span className="text-sm font-semibold text-foreground tabular-nums">
                 {formatRupiah(kas)}
               </span>
-              <span className={`badge border text-[9px] font-bold px-1.5 py-0.5 ${kasSummary.statusBadge}`}>
+              <span className={`badge border text-[9px] font-semibold px-1.5 py-0.5 ${kasSummary.statusBadge}`}>
                 {kasSummary.statusText}
               </span>
             </div>
           </div>
 
-          <div className="rounded-lg border-2 border-border bg-surface-2 p-2.5">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-muted">
+          <div className="rounded-lg border border-border bg-surface-2 p-2.5">
+            <p className="eyebrow text-muted">
               Status Absen
             </p>
             <div className="mt-1.5 flex flex-wrap gap-1">
@@ -141,7 +141,7 @@ export default function StudentDetailModal({
 
         {/* History */}
         <div className="mt-4 flex-1 overflow-y-auto">
-          <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted">
+          <p className="mb-2 text-[12px] font-semibold text-muted">
             Riwayat Pertemuan & Kas
           </p>
           <table className="data-table">
@@ -173,7 +173,7 @@ export default function StudentDetailModal({
                     <td>
                       {meetingDetail ? (
                         <span
-                          className={`badge border text-[9px] font-bold ${meetingDetail.badgeClass}`}
+                          className={`badge border text-[9px] font-semibold ${meetingDetail.badgeClass}`}
                           title={meetingDetail.explanation}
                         >
                           {meetingDetail.statusLabel}

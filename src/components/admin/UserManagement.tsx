@@ -8,11 +8,12 @@ import {
   changeUserRole,
   deleteUser,
 } from "@/app/actions/auth";
-import { TOAST_DURATION } from "@/lib/constants";
+import { ROLE_HINT, ROLE_LABEL, type UserRole } from "@/lib/roles";
 import {
   Loader2,
   Users,
   Shield,
+  ShieldCheck,
   ShieldOff,
   Trash2,
   UserPlus,
@@ -37,6 +38,7 @@ export default function UserManagement({ showToast }: UserManagementProps) {
   const [usersLoading, setUsersLoading] = useState(true);
   const [newEmail, setNewEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [newRole, setNewRole] = useState<UserRole>("admin");
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [addingUser, setAddingUser] = useState(false);
 
@@ -53,6 +55,8 @@ export default function UserManagement({ showToast }: UserManagementProps) {
   }, []);
 
   useEffect(() => {
+    // Muat daftar user sekali saat panel dibuka.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadUsers();
   }, [loadUsers]);
 
@@ -63,7 +67,7 @@ export default function UserManagement({ showToast }: UserManagementProps) {
     }
 
     setAddingUser(true);
-    const res = await addUser(newEmail, newPassword);
+    const res = await addUser(newEmail, newPassword, newRole);
     setAddingUser(false);
 
     if (res.success) {
@@ -86,10 +90,10 @@ export default function UserManagement({ showToast }: UserManagementProps) {
     }
   };
 
-  const handleChangeRole = async (userId: string, newRole: "admin" | "viewer") => {
+  const handleChangeRole = async (userId: string, newRole: UserRole) => {
     const res = await changeUserRole(userId, newRole);
     if (res.success) {
-      showToast("success", `Role diubah ke ${newRole}.`);
+      showToast("success", `Role diubah ke ${ROLE_LABEL[newRole]}.`);
       loadUsers();
     } else {
       showToast("error", res.error ?? "Gagal mengubah role.");
@@ -108,31 +112,32 @@ export default function UserManagement({ showToast }: UserManagementProps) {
   };
 
   return (
-    <div className="card mt-5 p-6 sm:p-8">
+    <section className="mt-5 border-y border-border py-4">
       <div className="flex items-center gap-2">
-        <Users className="h-4 w-4 text-accent" />
-        <h2 className="font-display text-sm font-bold uppercase tracking-wide text-foreground">
-          Kelola User
-        </h2>
+        <Users className="h-4 w-4 text-accent" strokeWidth={1.75} />
+        <h2 className="text-[13px] font-medium text-foreground">Kelola user</h2>
       </div>
-      <p className="mt-1 text-xs font-medium text-muted">
-        Tambah, nonaktifkan, atau ubah role user yang bisa login ke sistem.
+      <p className="mt-1 text-[11.5px] text-muted">
+        Owner mengatur siapa yang bisa masuk dan sejauh mana aksesnya.
       </p>
 
       {/* Form tambah user */}
-      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_auto]">
+      <p className="eyebrow mt-5">Tambah pengguna</p>
+      <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1fr_auto]">
         <input
           type="email"
-          className="input"
+          className="input min-h-[44px]"
           placeholder="email@skagara.sch.id"
+          aria-label="Email pengguna baru"
           value={newEmail}
           onChange={(e) => setNewEmail(e.target.value)}
         />
         <div className="relative">
           <input
             type={showNewPassword ? "text" : "password"}
-            className="input pr-10"
+            className="input min-h-[44px] pr-10"
             placeholder="Password"
+            aria-label="Password pengguna baru"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             onKeyDown={(e) => {
@@ -143,19 +148,30 @@ export default function UserManagement({ showToast }: UserManagementProps) {
             type="button"
             onClick={() => setShowNewPassword(!showNewPassword)}
             className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-accent"
+            aria-label={showNewPassword ? "Sembunyikan password" : "Tampilkan password"}
           >
             {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
         </div>
+        <select
+          aria-label="Peran pengguna baru"
+          className="select min-h-[44px] sm:col-span-1"
+          value={newRole}
+          onChange={(e) => setNewRole(e.target.value as UserRole)}
+        >
+          <option value="admin">Admin</option>
+          <option value="owner">Owner</option>
+          <option value="viewer">Viewer</option>
+        </select>
         <button
           onClick={handleAddUser}
           disabled={addingUser || !newEmail.trim() || !newPassword.trim()}
-          className="btn btn-primary min-h-[44px] px-4 py-2 text-sm"
+          className="btn btn-primary min-h-[44px] px-4 sm:col-span-3 sm:justify-self-start"
         >
           {addingUser ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            <UserPlus className="h-4 w-4" />
+            <UserPlus className="h-4 w-4" strokeWidth={1.75} />
           )}
           Tambah
         </button>
@@ -171,79 +187,71 @@ export default function UserManagement({ showToast }: UserManagementProps) {
           Belum ada user. Tambah user pertama di atas.
         </p>
       ) : (
-        <div className="mt-4 overflow-x-auto">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Email</th>
-                <th>Role</th>
-                <th>Status</th>
-                <th className="text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody>
-              {users.map((u) => (
-                <tr key={u.id}>
-                  <td className="font-medium text-foreground">{u.email}</td>
-                  <td>
-                    <button
-                      onClick={() =>
-                        handleChangeRole(u.id, u.role === "admin" ? "viewer" : "admin")
-                      }
-                      className={`badge cursor-pointer ${
-                        u.role === "admin"
-                          ? "border-accent/40 bg-accent/15 text-accent"
-                          : "border-border bg-surface-2 text-muted"
-                      }`}
-                      title={`Klik untuk ubah ke ${u.role === "admin" ? "viewer" : "admin"}`}
-                    >
-                      {u.role === "admin" ? (
-                        <Shield className="inline h-3 w-3 mr-1" />
-                      ) : (
-                        <Eye className="inline h-3 w-3 mr-1" />
-                      )}
-                      {u.role}
-                    </button>
-                  </td>
-                  <td>
+        <ul className="mt-4 border-t border-border">
+          {users.map((u) => {
+            const role = (u.role as UserRole) ?? "viewer";
+            return (
+              <li key={u.id} className="border-b border-border py-3">
+                <p className="truncate text-[13px] font-medium text-foreground">
+                  {u.email}
+                </p>
+
+                <div className="mt-1.5 flex items-center gap-2">
+                  {u.is_active ? (
+                    <span className="badge shrink-0 border-[#3F6B4F]/30 bg-[#3F6B4F]/10 text-[#3F6B4F]">
+                      <ShieldCheck className="h-3 w-3" strokeWidth={1.75} />
+                      Aktif
+                    </span>
+                  ) : (
+                    <span className="badge shrink-0 border-danger/30 bg-danger/10 text-danger">
+                      <ShieldOff className="h-3 w-3" strokeWidth={1.75} />
+                      Nonaktif
+                    </span>
+                  )}
+                  <span className="truncate text-[11px] text-muted">
+                    {ROLE_HINT[role]}
+                  </span>
+                </div>
+
+                <div className="mt-2.5 flex items-center gap-1.5">
+                  <select
+                    aria-label={`Peran ${u.email}`}
+                    className="select min-h-[40px] flex-1 py-1.5 text-[12px]"
+                    value={role}
+                    onChange={(e) => handleChangeRole(u.id, e.target.value as UserRole)}
+                    title={ROLE_HINT[role]}
+                  >
+                    <option value="owner">Owner — akses penuh</option>
+                    <option value="admin">Admin — input harian</option>
+                    <option value="viewer">Viewer — hanya lihat</option>
+                  </select>
+
+                  <button
+                    onClick={() => handleToggleActive(u.id, u.is_active)}
+                    className="btn btn-secondary min-h-[40px] min-w-[40px] p-2 text-muted"
+                    title={u.is_active ? "Nonaktifkan" : "Aktifkan"}
+                    aria-label={u.is_active ? "Nonaktifkan user" : "Aktifkan user"}
+                  >
                     {u.is_active ? (
-                      <span className="badge border-emerald-500/40 bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">
-                        Aktif
-                      </span>
+                      <ShieldOff className="h-4 w-4" strokeWidth={1.75} />
                     ) : (
-                      <span className="badge border-danger/40 bg-danger/15 text-danger">
-                        Nonaktif
-                      </span>
+                      <Shield className="h-4 w-4" strokeWidth={1.75} />
                     )}
-                  </td>
-                  <td className="whitespace-nowrap text-right">
-                    <div className="inline-flex items-center gap-1">
-                      <button
-                        onClick={() => handleToggleActive(u.id, u.is_active)}
-                        className="btn btn-ghost min-h-[44px] min-w-[44px] p-2 text-muted hover:!text-accent"
-                        title={u.is_active ? "Nonaktifkan" : "Aktifkan"}
-                      >
-                        {u.is_active ? (
-                          <ShieldOff className="h-4 w-4" />
-                        ) : (
-                          <Shield className="h-4 w-4" />
-                        )}
-                      </button>
-                      <button
-                        onClick={() => handleDeleteUser(u.id, u.email)}
-                        className="btn btn-ghost min-h-[44px] min-w-[44px] p-2 text-muted hover:!text-danger"
-                        title="Hapus user"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                  </button>
+                  <button
+                    onClick={() => handleDeleteUser(u.id, u.email)}
+                    className="btn btn-secondary min-h-[40px] min-w-[40px] p-2 text-muted hover:!text-danger"
+                    title="Hapus user"
+                    aria-label="Hapus user"
+                  >
+                    <Trash2 className="h-4 w-4" strokeWidth={1.75} />
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       )}
-    </div>
+    </section>
   );
 }

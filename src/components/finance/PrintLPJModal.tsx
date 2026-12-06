@@ -32,7 +32,7 @@ export default function PrintLPJModal({ open, onClose, report }: Props) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-2 sm:p-4 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-2 sm:p-4 ">
       {/* Global Print-specific CSS styles injected dynamically */}
       <style jsx global>{`
         @media print {
@@ -63,11 +63,11 @@ export default function PrintLPJModal({ open, onClose, report }: Props) {
       `}</style>
 
       <div
-        className="relative flex flex-col w-full max-w-5xl max-h-[92vh] overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl transition-all"
+        className="relative flex flex-col w-full max-w-5xl max-h-[92vh] overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl transition-colors"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Toolbar (Screen-only) */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface-alt/80 px-5 py-3.5 print:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface-2/80 px-5 py-3.5 print:hidden">
           <div className="flex items-center gap-2">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/15 text-accent">
               <FileText className="h-5 w-5" />
@@ -101,7 +101,7 @@ export default function PrintLPJModal({ open, onClose, report }: Props) {
             <button
               type="button"
               onClick={handlePrint}
-              className="btn min-h-[38px] px-4 text-xs font-bold bg-accent text-accent-foreground hover:brightness-105 shadow-xs flex items-center gap-2"
+              className="btn min-h-[38px] px-4 text-xs font-bold bg-accent text-on-accent hover:bg-accent-hover shadow-xs flex items-center gap-2"
             >
               <Printer className="h-4 w-4" />
               <span>Cetak / Simpan PDF</span>
@@ -196,7 +196,7 @@ export default function PrintLPJModal({ open, onClose, report }: Props) {
           {/* Printable Document Paper */}
           <div
             id="printable-lpj-document"
-            className="w-full max-w-[210mm] min-h-[297mm] bg-white text-black p-8 sm:p-12 shadow-xl font-serif text-[12px] leading-relaxed transition-all"
+            className="w-full max-w-[210mm] min-h-[297mm] bg-white text-black p-8 sm:p-12 shadow-xl font-serif text-[12px] leading-relaxed transition-colors"
           >
             {/* KOP SURAT RESMI KEDINASAN */}
             <div className="text-center space-y-0.5 select-none">

@@ -46,3 +46,11 @@ next-env.d.ts
 .agents/
 .opencode/
 
+
+# Local AI agent skills (machine-specific, do not commit)
+/.agents/skills
+/.claude/skills
+/.opencode/skills
+
+# FigCraft design artifacts (local only)
+/design/

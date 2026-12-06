@@ -180,7 +180,7 @@ export function calculateStudentKas(
           status = "LUNAS_ALIHAN";
           statusLabel = `Lunas (Alihan ${formatRupiah(carriedFromPrevious)})`;
           badgeClass =
-            "bg-blue-500/15 text-blue-600 dark:text-blue-300 border-blue-500/30";
+            "bg-info/15 text-info border-info/30";
           explanation = `Kewajiban ${formatRupiah(required)} terpenuhi penuh dari alihan saldo minggu sebelumnya (${formatRupiah(carriedFromPrevious)}).`;
         } else if (paid > required) {
           status = "BAYAR_LEBIH";
@@ -192,7 +192,7 @@ export function calculateStudentKas(
           status = "LUNAS_ALIHAN";
           statusLabel = `Lunas (${formatRupiah(paid)} + Alihan ${formatRupiah(carriedFromPrevious)})`;
           badgeClass =
-            "bg-blue-500/15 text-blue-600 dark:text-blue-300 border-blue-500/30";
+            "bg-info/15 text-info border-info/30";
           explanation = `Bayar ${formatRupiah(paid)} + alihan ${formatRupiah(carriedFromPrevious)} melunasi kewajiban ${formatRupiah(required)}.`;
         } else {
           status = "LUNAS";
@@ -234,7 +234,7 @@ export function calculateStudentKas(
         status = "BEBAS_BAYAR";
         statusLabel = `Titip Kas (+${formatRupiah(paid)})`;
         badgeClass =
-          "bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border-indigo-500/30";
+          "bg-info/15 text-info border-info/30";
         explanation = `Status ${r.statusAbsen} (tidak wajib kas), tetapi menyetor ${formatRupiah(paid)} yang dialihkan ke minggu selanjutnya.`;
       } else {
         carriedToNext = carriedFromPrevious;

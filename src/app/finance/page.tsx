@@ -10,8 +10,6 @@ import {
   Calendar,
   PieChart,
   BarChart3,
-  ArrowLeftRight,
-  Users,
   FileSpreadsheet,
 } from "lucide-react";
 import Link from "next/link";
@@ -37,10 +35,11 @@ import {
 } from "@/app/actions/finance";
 import { getGenList } from "@/app/actions/attendance";
 import { formatRupiah, getBulanTahunFromDate, getTodayFormatted } from "@/lib/utils";
-import { APP_NAME, TOAST_DURATION } from "@/lib/constants";
+import { ORG_NAME, TOAST_DURATION } from "@/lib/constants";
 import { calculateAllStudentsKas } from "@/lib/kas-allocation";
 import { exportFinanceWorkbook } from "@/lib/export-finance";
 import Toast from "@/components/Toast";
+import type { FinanceSummary } from "@/types/finance";
 import FinanceSummaryCard from "@/components/finance/FinanceSummaryCard";
 import ExpenseTable from "@/components/finance/ExpenseTable";
 import ExpenseFormModal from "@/components/finance/ExpenseFormModal";
@@ -80,14 +79,7 @@ export default function FinancePage() {
   const [gens, setGens] = useState<Gen[]>([]);
 
   // Finance summary
-  const [summary, setSummary] = useState<{
-    totalIncome: number;
-    totalExpenses: number;
-    balance: number;
-    incomeByGen: { gen: string; total: number }[];
-    nonKasIncomeByCategory: { category: string; total: number }[];
-    totalNonKasIncome: number;
-  } | null>(null);
+  const [summary, setSummary] = useState<FinanceSummary | null>(null);
 
   // Expenses
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -142,14 +134,7 @@ export default function FinancePage() {
     if (genList.length === 0) return;
     const res = await getFinanceSummary(genList);
     if (res.success && res.data) {
-      setSummary({
-        totalIncome: res.data.totalIncome,
-        totalExpenses: res.data.totalExpenses,
-        balance: res.data.balance,
-        incomeByGen: res.data.incomeByGen,
-        nonKasIncomeByCategory: res.data.nonKasIncomeByCategory,
-        totalNonKasIncome: res.data.totalNonKasIncome,
-      });
+      setSummary(res.data);
     }
   }, []);
 
@@ -415,7 +400,7 @@ export default function FinancePage() {
   const cashflowTabs: { key: CashflowTab; label: string; icon: React.ReactNode }[] = [
     { key: "ringkasan", label: "Ringkasan Arus Kas", icon: <PieChart className="h-3.5 w-3.5" /> },
     { key: "pemasukan", label: "Pemasukan (Non-Kas)", icon: <TrendingUp className="h-3.5 w-3.5" /> },
-    { key: "pengeluaran", label: "Pengeluaran (Cash Out)", icon: <TrendingDown className="h-3.5 w-3.5" /> },
+    { key: "pengeluaran", label: "Pengeluaran", icon: <TrendingDown className="h-3.5 w-3.5" /> },
     { key: "budget", label: "Target Anggaran", icon: <BarChart3 className="h-3.5 w-3.5" /> },
     { key: "laporan", label: "Laporan Bulanan (LPJ)", icon: <Calendar className="h-3.5 w-3.5" /> },
   ];
@@ -450,93 +435,77 @@ export default function FinancePage() {
   };
 
   return (
-    <div className="min-h-screen bg-background px-4 py-6 sm:px-6 animate-page">
+    <div className="animate-page">
       {toast && <Toast type={toast.type} message={toast.message} />}
 
-      <div className="mx-auto max-w-5xl space-y-6">
+      <div className="mx-auto max-w-5xl space-y-5">
         {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-border pb-4">
-          <div className="flex items-center gap-3">
+        <div className="border-b border-border pb-4">
+          <div className="flex items-start gap-3">
             <Link
               href="/"
-              className="btn btn-secondary min-h-[44px] min-w-[44px] p-2 rounded-xl"
+              className="btn btn-secondary min-h-[44px] min-w-[44px] shrink-0 p-2"
               aria-label="Kembali ke Dashboard"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
             </Link>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-accent">
-                  {APP_NAME}
-                </span>
-                <span className="text-muted">•</span>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted">
-                  {mainView === "cashflow" ? "Buku Kas & Cashflow" : "Iuran Anggota"}
-                </span>
-              </div>
-              <h1 className="mt-0.5 font-display text-2xl font-extrabold uppercase tracking-tight text-foreground flex items-center gap-2">
-                <span>Keuangan &amp;</span>
-                <span className="text-accent">{mainView === "cashflow" ? "Arus Kas" : "Kas Siswa"}</span>
-              </h1>
-              <p className="text-xs text-muted">
-                {mainView === "cashflow"
-                  ? "Monitoring Cash In (Pemasukan), Cash Out (Pengeluaran), dan Saldo Bersih KTI"
-                  : "Rekap iuran kas siswa, saldo lebih (rollover), tunggakan, dan penagihan WhatsApp"}
+            <div className="min-w-0 flex-1">
+              <p className="eyebrow">
+                {ORG_NAME}
+                <span className="mx-1.5 text-border-strong">/</span>
+                {mainView === "cashflow" ? "Buku Kas" : "Iuran Anggota"}
               </p>
+              <h1 className="mt-2.5 font-serif text-[25px] leading-[1.2] tracking-[-0.01em] text-foreground sm:text-[30px]">
+                Keuangan &amp; {mainView === "cashflow" ? "Arus Kas" : "Kas Siswa"}
+              </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <p className="mt-2 text-[11.5px] leading-relaxed text-muted sm:mt-3 sm:text-[12px]">
+            {mainView === "cashflow"
+              ? "Kas masuk (iuran + pemasukan lain), pengeluaran, dan saldo bersih KTI."
+              : "Rekap iuran kas siswa, saldo lebih (alihan), tunggakan, dan penagihan WhatsApp."}
+          </p>
+
+          <div className="mt-3 flex items-center gap-2">
+            <Link href="/input" className="btn btn-secondary min-h-[40px] px-3 text-xs">
+              <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
+              Input data
+            </Link>
             <button
               type="button"
               onClick={handleExportFullFinance}
               disabled={exportingAllExcel}
-              className="btn btn-secondary min-h-[44px] px-3.5 text-xs font-bold shadow-2xs flex items-center gap-1.5 border border-border"
+              className="btn btn-secondary min-h-[40px] shrink-0 gap-1.5 px-3 text-xs"
               title="Unduh seluruh data keuangan dalam format Excel (.xlsx)"
             >
               {exportingAllExcel ? (
                 <Loader2 className="h-4 w-4 animate-spin text-accent" />
               ) : (
-                <FileSpreadsheet className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                <FileSpreadsheet className="h-4 w-4" strokeWidth={1.75} />
               )}
-              <span className="hidden sm:inline">Export Excel</span>
+              <span>Excel</span>
             </button>
-
-            <Link
-              href="/input"
-              className="btn btn-primary min-h-[44px] px-3.5 text-xs font-bold shadow-xs"
-            >
-              <Plus className="h-4 w-4" />
-              <span>Input Absensi &amp; Kas</span>
-            </Link>
           </div>
         </div>
 
-        {/* Top-Level Mode Switcher (Arus Kas vs Iuran Siswa) */}
-        <div className="grid grid-cols-2 gap-1.5 rounded-2xl border-2 border-border/80 bg-surface-2 p-1.5 shadow-2xs">
+        {/* Mode tampilan */}
+        <div className="tabs">
           <button
             type="button"
             onClick={() => handleSwitchView("cashflow")}
-            className={`flex items-center justify-center gap-2 rounded-xl py-3 px-4 text-xs sm:text-sm font-extrabold transition-all min-h-[46px] ${
-              mainView === "cashflow"
-                ? "bg-surface text-accent shadow-xs border border-border/80 scale-101"
-                : "text-muted hover:text-foreground"
-            }`}
+            aria-pressed={mainView === "cashflow"}
+            className={`tab ${mainView === "cashflow" ? "tab-on" : ""}`}
           >
-            <ArrowLeftRight className="h-4 w-4 shrink-0" />
-            <span>Arus Kas (Cash In / Out)</span>
+            Arus kas
           </button>
           <button
             type="button"
             onClick={() => handleSwitchView("siswa")}
-            className={`flex items-center justify-center gap-2 rounded-xl py-3 px-4 text-xs sm:text-sm font-extrabold transition-all min-h-[46px] ${
-              mainView === "siswa"
-                ? "bg-surface text-accent shadow-xs border border-border/80 scale-101"
-                : "text-muted hover:text-foreground"
-            }`}
+            aria-pressed={mainView === "siswa"}
+            className={`tab ${mainView === "siswa" ? "tab-on" : ""}`}
           >
-            <Users className="h-4 w-4 shrink-0" />
-            <span>Iuran Kas Siswa</span>
+            Iuran kas siswa
           </button>
         </div>
 
@@ -552,15 +521,16 @@ export default function FinancePage() {
               />
             )}
 
-            {/* Cashflow Sub-Tabs */}
-            <div className="flex gap-2 overflow-x-auto border-b-2 border-border pb-2">
+            {/* Sub-tab arus kas — pola garis, sama dengan tab utama */}
+            <div className="tabs">
               {cashflowTabs.map((t) => (
                 <button
                   key={t.key}
+                  type="button"
                   onClick={() => handleSwitchTab(t.key)}
-                  className={`chip min-h-[44px] whitespace-nowrap ${cashflowTab === t.key ? "chip-on" : ""}`}
+                  aria-pressed={cashflowTab === t.key}
+                  className={`tab gap-1.5 ${cashflowTab === t.key ? "tab-on" : ""}`}
                 >
-                  {t.icon}
                   <span>{t.label}</span>
                 </button>
               ))}
@@ -574,14 +544,14 @@ export default function FinancePage() {
                   <div className="card p-5">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h3 className="font-display text-xs font-bold uppercase tracking-wide text-foreground">
-                          Cash In: Pemasukan per Angkatan (Gen)
+                        <h3 className="text-[12px] font-semibold text-foreground">
+                          Kas masuk per angkatan
                         </h3>
                         <p className="text-[11px] text-muted">
                           Total setoran kas yang berhasil dikumpulkan per angkatan
                         </p>
                       </div>
-                      <span className="badge bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-bold">
+                      <span className="badge border-border bg-surface-2 font-mono text-[10px] tracking-[0.06em] text-foreground">
                         Total {formatRupiah(summary.totalIncome)}
                       </span>
                     </div>
@@ -595,17 +565,17 @@ export default function FinancePage() {
                         return (
                           <div key={g} className="space-y-1">
                             <div className="flex items-center justify-between text-xs">
-                              <span className="font-bold text-foreground">GEN {g}</span>
-                              <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                              <span className="font-semibold text-foreground">GEN {g}</span>
+                              <span className="num font-semibold text-foreground">
                                 {total > 0 ? formatRupiah(total) : "Rp 0"}
                                 <span className="ml-1.5 text-[10px] text-muted font-normal">
                                   ({pct.toFixed(0)}%)
                                 </span>
                               </span>
                             </div>
-                            <div className="h-2 w-full overflow-hidden rounded-full bg-surface-2">
+                            <div className="h-1.5 w-full overflow-hidden bg-surface-2">
                               <div
-                                className="h-full rounded-full bg-emerald-500 transition-all"
+                                className="h-full bg-[#16213B] transition-colors"
                                 style={{ width: `${pct}%` }}
                               />
                             </div>
@@ -620,25 +590,29 @@ export default function FinancePage() {
                 <div className="card p-5">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h3 className="font-display text-xs font-bold uppercase tracking-wide text-foreground">
-                        Cash Out: Pengeluaran per Kategori
+                      <h3 className="text-[12px] font-semibold text-foreground">
+                        Kas keluar per kategori
                       </h3>
                       <p className="text-[11px] text-muted">
                         Alokasi dana kas keluar untuk keperluan organisasi
                       </p>
                     </div>
                     {summary && (
-                      <span className="badge bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/30 text-xs font-bold">
-                        Total {formatRupiah(summary.totalExpenses)}
+                      <span className="badge border-border bg-surface-2 font-mono text-[10px] tracking-[0.06em] text-foreground">
+                        TOTAL {formatRupiah(summary.totalExpenses)}
                       </span>
                     )}
                   </div>
 
-                  {Object.keys(expenseCatTotals).length > 0 ? (
+                  {(summary?.expensesByCategory?.length ?? 0) > 0 ||
+                  Object.keys(expenseCatTotals).length > 0 ? (
                     <div className="mt-4 space-y-3">
-                      {Object.entries(expenseCatTotals)
-                        .sort(([, a], [, b]) => b - a)
-                        .map(([cat, total]) => {
+                      {(summary?.expensesByCategory?.length
+                        ? summary.expensesByCategory
+                        : Object.entries(expenseCatTotals).map(([category, total]) => ({ category, total }))
+                      )
+                        .sort((a, b) => b.total - a.total)
+                        .map(({ category: cat, total }) => {
                           const pct =
                             summary && summary.totalExpenses > 0
                               ? (total / summary.totalExpenses) * 100
@@ -646,17 +620,17 @@ export default function FinancePage() {
                           return (
                             <div key={cat} className="space-y-1">
                               <div className="flex items-center justify-between text-xs">
-                                <span className="font-bold text-foreground">{cat}</span>
-                                <span className="font-mono font-bold text-red-600 dark:text-red-400">
+                                <span className="font-semibold text-foreground">{cat}</span>
+                                <span className="num font-semibold text-foreground">
                                   {formatRupiah(total)}
                                   <span className="ml-1.5 text-[10px] text-muted font-normal">
                                     ({pct.toFixed(0)}%)
                                   </span>
                                 </span>
                               </div>
-                              <div className="h-2 w-full overflow-hidden rounded-full bg-surface-2">
+                              <div className="h-1.5 w-full overflow-hidden bg-surface-2">
                                 <div
-                                  className="h-full rounded-full bg-red-500 transition-all"
+                                  className="h-full bg-danger transition-colors"
                                   style={{ width: `${pct}%` }}
                                 />
                               </div>
@@ -676,15 +650,15 @@ export default function FinancePage() {
                   <div className="card p-5">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h3 className="font-display text-xs font-bold uppercase tracking-wide text-foreground">
-                          Cash In: Pemasukan Non-Kas
+                        <h3 className="text-[12px] font-semibold text-foreground">
+                          Pemasukan non-kas
                         </h3>
                         <p className="text-[11px] text-muted">
                           Pendapatan dari penjualan, sponsor, sumbangan, dan sumber lain
                         </p>
                       </div>
-                      <span className="badge bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/30 text-xs font-bold">
-                        Total {formatRupiah(summary.totalNonKasIncome)}
+                      <span className="badge border-border bg-surface-2 font-mono text-[10px] tracking-[0.06em] text-foreground">
+                        TOTAL {formatRupiah(summary.totalNonKasIncome)}
                       </span>
                     </div>
 
@@ -696,17 +670,17 @@ export default function FinancePage() {
                           return (
                             <div key={item.category} className="space-y-1">
                               <div className="flex items-center justify-between text-xs">
-                                <span className="font-bold text-foreground">{item.category}</span>
-                                <span className="font-mono font-bold text-teal-600 dark:text-teal-400">
+                                <span className="font-semibold text-foreground">{item.category}</span>
+                                <span className="num font-semibold text-foreground">
                                   {formatRupiah(item.total)}
                                   <span className="ml-1.5 text-[10px] text-muted font-normal">
                                     ({pct.toFixed(0)}%)
                                   </span>
                                 </span>
                               </div>
-                              <div className="h-2 w-full overflow-hidden rounded-full bg-surface-2">
+                              <div className="h-1.5 w-full overflow-hidden bg-surface-2">
                                 <div
-                                  className="h-full rounded-full bg-teal-500 transition-all"
+                                  className="h-full bg-[#16213B] transition-colors"
                                   style={{ width: `${pct}%` }}
                                 />
                               </div>
@@ -724,7 +698,7 @@ export default function FinancePage() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-xs font-bold text-foreground">
+                    <p className="text-xs font-semibold text-foreground">
                       Daftar Pemasukan Non-Kas
                     </p>
                     <p className="text-[11px] text-muted">
@@ -736,7 +710,7 @@ export default function FinancePage() {
                       setEditingIncome(null);
                       setShowIncomeModal(true);
                     }}
-                    className="btn btn-primary min-h-[44px] shadow-xs"
+                    className="btn btn-primary min-h-[44px]"
                   >
                     <Plus className="h-4 w-4" />
                     <span>Catat Pemasukan</span>
@@ -759,7 +733,7 @@ export default function FinancePage() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-xs font-bold text-foreground">
+                    <p className="text-xs font-semibold text-foreground">
                       Daftar Pengeluaran Organisasi (Cash Out)
                     </p>
                     <p className="text-[11px] text-muted">
@@ -771,7 +745,7 @@ export default function FinancePage() {
                       setEditingExpense(null);
                       setShowExpenseModal(true);
                     }}
-                    className="btn btn-primary min-h-[44px] shadow-xs"
+                    className="btn btn-primary min-h-[44px]"
                   >
                     <Plus className="h-4 w-4" />
                     <span>Catat Pengeluaran</span>

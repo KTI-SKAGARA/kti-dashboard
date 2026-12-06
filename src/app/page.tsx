@@ -17,6 +17,7 @@ import {
   moveBatchAttendanceRecords,
   getGenList,
   getAttendanceRecordsPage,
+  getMergedFilterOptions,
 } from "@/app/actions/attendance";
 import {
   type Kegiatan,
@@ -24,6 +25,8 @@ import {
 } from "@/types/kegiatan";
 import { getKegiatan } from "@/app/actions/kegiatan";
 import { useTaggedRecords, useAttendanceData } from "@/hooks/useAttendanceData";
+import { useUserRole } from "@/hooks/useUserRole";
+import { canDelete, canWrite } from "@/lib/roles";
 import {
   formatBulanTahun,
   formatTanggalToISO,
@@ -33,12 +36,10 @@ import {
   tanggalToNumber,
   getGenBadgeColor,
 } from "@/lib/utils";
-import { APP_NAME, PAGE_SIZE, TOAST_DURATION } from "@/lib/constants";
+import { ORG_NAME, PAGE_SIZE, TOAST_DURATION } from "@/lib/constants";
 import {
-  PieChart as PieChartIcon,
   PlusCircle,
   Coins,
-  ClipboardCheck,
   ArrowRight,
 } from "lucide-react";
 import Link from "next/link";
@@ -56,6 +57,10 @@ import EditRecordModal from "@/components/dashboard/EditRecordModal";
 import KasDashboard from "@/components/finance/KasDashboard";
 
 export default function DashboardPage() {
+  const role = useUserRole();
+  const bolehHapus = canDelete(role);
+  const bolehTulis = canWrite(role);
+
   const [viewMode, setViewMode] = useState<"kehadiran" | "kas" | "rekap">(() => {
     if (typeof window === "undefined") return "kehadiran";
     const tab = new URLSearchParams(window.location.search).get("tab");
@@ -68,7 +73,6 @@ export default function DashboardPage() {
     const sub = new URLSearchParams(window.location.search).get("sub");
     return sub === "siswa" ? "siswa" : "ringkasan";
   });
-
   const handleTabChange = useCallback((mode: "kehadiran" | "kas" | "rekap") => {
     setViewMode(mode);
     const url = new URL(window.location.href);
@@ -177,6 +181,9 @@ export default function DashboardPage() {
     () => (filters.gen === "semua" ? activeGens : [filters.gen as Gen]),
     [filters.gen, activeGens]
   );
+  // Data per-gen di-cache client. Tab Kehadiran juga butuh ringkasan "Hari ini",
+  // tanggal terakhir, dan export, jadi dataset tetap dimuat; penghematan utama
+  // ada di filter options yang kini diambil server-side (bukan dari full data).
   const { records: allRecords, loading, refresh: loadRecords } = useTaggedRecords(gensToLoad);
   const { invalidate: invalidateRecordsCache } = useAttendanceData();
 
@@ -241,8 +248,28 @@ export default function DashboardPage() {
     dataVersion,
   ]);
 
+  // Filter options dari server — tersedia tanpa memuat semua record ke client.
+  const [serverFilterOptions, setServerFilterOptions] = useState<FilterOptions>({
+    kelasList: [],
+    bulanList: [],
+    tanggalList: [],
+  });
+
+  useEffect(() => {
+    if (activeGens.length === 0) return;
+    let cancelled = false;
+    getMergedFilterOptions(activeGens).then((res) => {
+      if (!cancelled && res.success && res.data) {
+        setServerFilterOptions(res.data);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeGens, dataVersion]);
+
   // In-memory Filter Options derived directly from allRecords (Instant 0ms calculation)
-  const filterOptions = useMemo<FilterOptions>(() => {
+  const clientFilterOptions = useMemo<FilterOptions>(() => {
     const kelasSet = new Set<string>();
     const bulanSet = new Set<string>();
     const tanggalSet = new Set<string>();
@@ -269,6 +296,8 @@ export default function DashboardPage() {
 
     return { kelasList, bulanList, tanggalList };
   }, [allRecords]);
+
+  const filterOptions: FilterOptions = allRecords.length > 0 ? clientFilterOptions : serverFilterOptions;
 
   // Client-side filtering (untuk stats, export, dan daftar per tanggal)
   const records = useMemo(() => {
@@ -593,8 +622,27 @@ export default function DashboardPage() {
     tableRecords.length > 0 && selectedKeys.size === tableRecords.length;
 
   // Export per gen per bulan — Excel format
+  // Export mencakup seluruh gen aktif (bukan hanya gen yang difilter), sehingga
+  // memakai dataset penuh tanpa filter `search`/gen agar kejelasan rekap.
+  const exportRecords = useMemo<TaggedRecord[]>(() => {
+    let result = allRecords;
+    if (liburDates.size > 0) result = result.filter((r) => !liburDates.has(r.tanggal));
+    if (filters.kelas) result = result.filter((r) => r.kelas === filters.kelas);
+    if (filters.bulan) result = result.filter((r) => r.bulanTahun === filters.bulan);
+    if (filters.tanggalFrom || filters.tanggalTo) {
+      const fromNum = filters.tanggalFrom ? tanggalToNumber(parseISOTanggal(filters.tanggalFrom)) : -Infinity;
+      const toNum = filters.tanggalTo ? tanggalToNumber(parseISOTanggal(filters.tanggalTo)) : Infinity;
+      result = result.filter((r) => {
+        const t = tanggalToNumber(r.tanggal);
+        return !Number.isNaN(t) && t >= fromNum && t <= toNum;
+      });
+    }
+    if (filters.status) result = result.filter((r) => r.statusAbsen === filters.status);
+    return result;
+  }, [allRecords, liburDates, filters.kelas, filters.bulan, filters.tanggalFrom, filters.tanggalTo, filters.status]);
+
   const exportToExcel = async () => {
-    if (records.length === 0) return;
+    if (exportRecords.length === 0) return;
 
     const XLSX = await import("xlsx");
 
@@ -608,7 +656,7 @@ export default function DashboardPage() {
 
     if (filters.gen === "semua") {
       // 1. All records combined sheet (tanpa kolom kas — kas sudah dipisah)
-      const allRows = records.map((r, i) => ({
+      const allRows = exportRecords.map((r, i) => ({
         No: i + 1,
         Gen: `GEN ${r._gen}`,
         Tanggal: r.tanggal,
@@ -631,7 +679,7 @@ export default function DashboardPage() {
 
       // 2. Individual Gen sheets
       for (const g of activeGens) {
-        const genRecs = records.filter((r) => r._gen === g);
+        const genRecs = exportRecords.filter((r) => r._gen === g);
         if (genRecs.length === 0) continue;
         const gRows = genRecs.map((r, i) => ({
           No: i + 1,
@@ -667,7 +715,7 @@ export default function DashboardPage() {
         }
       >();
 
-      for (const r of records) {
+      for (const r of exportRecords) {
         const key = `${r._gen}|${r.kelas}|${r.nama}`;
         const s = students.get(key) || {
           gen: r._gen,
@@ -725,7 +773,7 @@ export default function DashboardPage() {
 
       // 4. Ringkasan per Gen
       const genSummaryRows = activeGens.map((g, i) => {
-        const gRecs = records.filter((r) => r._gen === g);
+        const gRecs = exportRecords.filter((r) => r._gen === g);
         const uniqueStudents = new Set(gRecs.map((r) => `${r.kelas}|${r.nama}`));
         const hadir = gRecs.filter((r) => r.statusAbsen === "Hadir").length;
         const sakit = gRecs.filter((r) => r.statusAbsen === "Sakit").length;
@@ -762,7 +810,7 @@ export default function DashboardPage() {
       XLSX.writeFile(wb, `Rekap_Semua_Gen${bulanSlug}${tglSlug}.xlsx`);
     } else {
       // Single Gen export
-      const genRecords = [...records];
+      const genRecords = [...exportRecords];
       const data = genRecords.map((r, i) => ({
         No: i + 1,
         Tanggal: r.tanggal,
@@ -935,9 +983,8 @@ export default function DashboardPage() {
     const today = getTodayFormatted();
     const [dd, mm, yyyy] = today.split("/");
     let total = 0, hadir = 0, sakit = 0, izin = 0, alfa = 0, kas = 0;
-    for (const r of allRecords) {
+    for (const r of exportRecords) {
       if (r.tanggal !== today) continue;
-      if (liburDates.has(r.tanggal)) continue; // skip libur records
       total++;
       if (r.statusAbsen === "Hadir") hadir++;
       else if (r.statusAbsen === "Sakit") sakit++;
@@ -950,7 +997,23 @@ export default function DashboardPage() {
       dateLabel: `${dd} ${formatBulanTahun(`${mm}-${yyyy}`)}`,
       total, hadir, sakit, izin, alfa, kas,
     };
-  }, [allRecords, liburDates]);
+  }, [exportRecords]);
+
+  // Tanggal data terakhir (untuk empty-state "hari ini kosong").
+  const latestTanggal = useMemo(() => {
+    let latestNum = -Infinity;
+    let latest = "";
+    for (const r of exportRecords) {
+      const [d, m, y] = r.tanggal.split("/").map(Number);
+      if (!d || !m || !y) continue;
+      const n = y * 10000 + m * 100 + d;
+      if (n > latestNum) {
+        latestNum = n;
+        latest = r.tanggal;
+      }
+    }
+    return latest;
+  }, [exportRecords]);
 
   const hasActiveFilter = Boolean(
     filters.kelas ||
@@ -970,93 +1033,68 @@ export default function DashboardPage() {
   const activeGenBadgeColor = (g: Gen) => getGenBadgeColor(g);
 
   return (
-    <div className="mx-auto max-w-5xl animate-page space-y-5">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-border pb-5">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center rounded-full bg-accent/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-accent">
-              {APP_NAME}
-            </span>
-            <span className="text-xs font-semibold text-muted">
-              • {filters.gen === "semua" ? "Semua Generasi" : genLabel(filters.gen as Gen)}
-            </span>
-          </div>
-          <h1 className="mt-1 font-display text-2xl font-extrabold uppercase tracking-tight text-foreground sm:text-3xl">
-            {viewMode === "kehadiran" ? (
-              <>
-                Dashboard <span className="text-accent">Kehadiran</span>
-              </>
-            ) : viewMode === "kas" ? (
-              <>
-                Manajemen <span className="text-accent">Kas &amp; Alihan</span>
-              </>
-            ) : (
-              <>
-                Rekap &amp; <span className="text-accent">Statistik Kehadiran</span>
-              </>
-            )}
-          </h1>
-          <p className="mt-1 text-xs text-muted">
-            {viewMode === "kehadiran"
-              ? "Catatan presensi harian siswa, status kehadiran, dan filter kelas."
-              : viewMode === "kas"
-              ? "Pembayaran kas per pertemuan, pelunasan otomatis, dan alihan saldo lebih ke minggu depan."
-              : "Ringkasan statistik kehadiran siswa, evaluasi kedisiplinan presensi, dan rekap per kelas."}
-          </p>
-        </div>
-
-        {/* Segmented Control Switcher & Action CTA */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          {/* Double-Bezel Segmented Control */}
-          <div className="inline-flex items-center gap-1 rounded-2xl border border-border/80 bg-surface-alt/70 p-1.5 shadow-xs backdrop-blur-md">
-            <button
-              onClick={() => handleTabChange("kehadiran")}
-              className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] ${
-                viewMode === "kehadiran"
-                  ? "bg-surface text-foreground font-semibold shadow-xs border border-border/70 ring-1 ring-border/20"
-                  : "text-muted hover:text-foreground hover:bg-surface/50"
-              }`}
-            >
-              <ClipboardCheck className="h-4 w-4 text-emerald-500" />
-              <span>Kehadiran</span>
-            </button>
-
-            <button
-              onClick={() => handleTabChange("kas")}
-              className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] ${
-                viewMode === "kas"
-                  ? "bg-surface text-foreground font-semibold shadow-xs border border-border/70 ring-1 ring-border/20"
-                  : "text-muted hover:text-foreground hover:bg-surface/50"
-              }`}
-            >
-              <Coins className="h-4 w-4 text-amber-500" />
-              <span>Kas Siswa</span>
-              <span className="hidden sm:inline-flex rounded-md bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-400">
-                Alihan
-              </span>
-            </button>
-
-            <button
-              onClick={() => handleTabChange("rekap")}
-              className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] ${
-                viewMode === "rekap"
-                  ? "bg-surface text-foreground font-semibold shadow-xs border border-border/70 ring-1 ring-border/20"
-                  : "text-muted hover:text-foreground hover:bg-surface/50"
-              }`}
-            >
-              <PieChartIcon className="h-4 w-4 text-blue-500" />
-              <span>Rekap</span>
-            </button>
+    <div className="mx-auto max-w-7xl animate-page space-y-4 md:space-y-5">
+      {/* Kepala halaman — garis pemisah datang dari tab di bawahnya */}
+      <div className="pb-0">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <p className="eyebrow truncate">
+              {ORG_NAME}
+              <span className="mx-2 text-border-strong">/</span>
+              {filters.gen === "semua" ? "Semua Angkatan" : genLabel(filters.gen as Gen)}
+            </p>
+            <h1 className="mt-2 font-serif text-[27px] leading-[1.15] tracking-[-0.01em] text-foreground sm:text-[32px] md:text-[40px]">
+              {viewMode === "kehadiran" ? (
+                <>
+                  Dashboard Kehadiran
+                </>
+              ) : viewMode === "kas" ? (
+                <>
+                  Manajemen Kas
+                </>
+              ) : (
+                <>
+                  Rekap &amp; Statistik
+                </>
+              )}
+            </h1>
+            <p className="mt-2 hidden max-w-xl text-[12.5px] leading-relaxed text-muted sm:block">
+              {viewMode === "kehadiran"
+                ? "Catatan presensi harian siswa, status kehadiran, dan filter kelas."
+                : viewMode === "kas"
+                ? "Pembayaran kas per pertemuan, pelunasan otomatis, dan alihan saldo lebih ke minggu depan."
+                : "Ringkasan statistik kehadiran siswa, evaluasi kedisiplinan presensi, dan rekap per kelas."}
+            </p>
           </div>
 
           <Link
             href="/input"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-accent px-4 py-2 text-xs sm:text-sm font-semibold text-accent-foreground shadow-xs transition-all duration-200 hover:brightness-105 active:scale-[0.98]"
+            className="btn btn-primary hidden min-h-[40px] shrink-0 md:inline-flex"
           >
-            <PlusCircle className="h-4 w-4" />
-            <span>Input Data</span>
+            <PlusCircle className="h-[15px] w-[15px]" strokeWidth={1.75} />
+            Input Data
           </Link>
+        </div>
+
+        {/* Sakelar tampilan — selebar layar di HP, ringkas di desktop */}
+        <div className="tabs mt-4">
+          {(
+            [
+              { id: "kehadiran" as const, label: "Kehadiran" },
+              { id: "kas" as const, label: "Kas siswa" },
+              { id: "rekap" as const, label: "Rekap" },
+            ]
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => handleTabChange(tab.id)}
+              aria-pressed={viewMode === tab.id}
+              className={`tab ${viewMode === tab.id ? "tab-on" : ""}`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -1080,6 +1118,15 @@ export default function DashboardPage() {
                 tanggalTo: getTodayISO(),
               }))
             }
+            latestTanggal={latestTanggal || undefined}
+            onFilterLatest={
+              latestTanggal
+                ? () => {
+                    const iso = formatTanggalToISO(latestTanggal);
+                    setFilters((f) => ({ ...f, tanggalFrom: iso, tanggalTo: iso }));
+                  }
+                : undefined
+            }
           />
 
           {/* Filters Toolbar */}
@@ -1089,7 +1136,7 @@ export default function DashboardPage() {
             filterOptions={filterOptions}
             activeGens={activeGens}
             hasActiveFilter={hasActiveFilter}
-            recordsTotal={records.length}
+            recordsTotal={exportRecords.length}
             onReload={reloadAll}
             onExport={exportToExcel}
           />
@@ -1122,6 +1169,8 @@ export default function DashboardPage() {
               setFilters((f) => ({ ...f, tanggalFrom: iso, tanggalTo: iso }));
             }}
             getGenBadgeColor={activeGenBadgeColor}
+            canEdit={bolehTulis}
+            canDelete={bolehHapus}
           />
         </div>
       )}
@@ -1130,26 +1179,24 @@ export default function DashboardPage() {
       {viewMode === "kas" && (
         <div className="space-y-4">
           {/* Info banner with link to financial ledger */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/20 bg-amber-500/5 p-4 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-l-2 border-accent bg-accent/5 py-3 pl-4 pr-3 text-[12px]">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
-                <Coins className="h-4 w-4" />
-              </span>
+              <Coins className="hidden h-4 w-4 shrink-0 text-accent sm:block" strokeWidth={1.75} />
               <div>
-                <p className="font-bold text-foreground">
-                  Sistem Alihan Saldo Kas Otomatis Aktif
+                <p className="font-medium text-foreground">
+                  Alihan saldo kas otomatis aktif
                 </p>
                 <p className="text-muted">
-                  Pembayaran ganda atau lebih dari nominal rutin otomatis dialihkan ke minggu selanjutnya.
+                  Pembayaran lebih dari nominal rutin dialihkan ke minggu berikutnya.
                 </p>
               </div>
             </div>
             <Link
               href="/finance"
-              className="inline-flex items-center gap-1.5 font-semibold text-accent hover:underline"
+              className="inline-flex items-center gap-1.5 font-medium text-accent hover:underline"
             >
-              <span>Buku Kas &amp; Pengeluaran Organisasi</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <span>Buku kas organisasi</span>
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
             </Link>
           </div>
 
@@ -1165,29 +1212,32 @@ export default function DashboardPage() {
       {/* VIEW 3: REKAP */}
       {viewMode === "rekap" && (
         <div className="space-y-4">
-          {/* Sub-tabs: Statistik Kehadiran / Per Siswa / Quick link to Kas */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-1 rounded-xl border border-border/80 bg-surface-alt/70 p-1">
-              <button
-                onClick={() => setRekapSubTab("ringkasan")}
-                className={`chip min-h-[44px] text-xs ${rekapSubTab === "ringkasan" ? "chip-on" : ""}`}
-              >
-                Statistik Kehadiran
-              </button>
-              <button
-                onClick={() => setRekapSubTab("siswa")}
-                className={`chip min-h-[44px] text-xs ${rekapSubTab === "siswa" ? "chip-on" : ""}`}
-              >
-                Performa per Siswa
-              </button>
+          {/* Sub-tab rekap — pola garis yang sama dengan tab utama */}
+          <div className="flex items-end justify-between gap-3 border-b border-border">
+            <div className="flex gap-5 overflow-x-auto">
+              {[
+                { id: "ringkasan" as const, label: "Statistik kehadiran" },
+                { id: "siswa" as const, label: "Performa per siswa" },
+              ].map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setRekapSubTab(t.id)}
+                  aria-pressed={rekapSubTab === t.id}
+                  className={`tab ${rekapSubTab === t.id ? "tab-on" : ""}`}
+                >
+                  {t.label}
+                </button>
+              ))}
             </div>
 
             <button
               onClick={() => handleTabChange("kas")}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400 transition-all hover:bg-amber-500/20 active:scale-95"
+              className="mb-1.5 inline-flex min-h-[32px] shrink-0 items-center gap-1.5 text-[11.5px] font-medium text-muted transition-colors hover:text-foreground"
             >
-              <Coins className="h-3.5 w-3.5" />
-              <span>Buka Statistik &amp; Matriks Kas →</span>
+              <Coins className="h-3.5 w-3.5" strokeWidth={1.75} />
+              <span>Matriks kas</span>
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
             </button>
           </div>
 

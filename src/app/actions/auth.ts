@@ -2,12 +2,20 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { requireAdmin as requireAdminBase } from "@/lib/supabase/auth-helpers";
+import { requireOwner as requireOwnerBase } from "@/lib/supabase/auth-helpers";
+import type { UserRole } from "@/lib/roles";
 
-// Re-export with original signature for backward compatibility
-async function requireAdmin(): Promise<{ ok: boolean; error?: string }> {
-  const result = await requireAdminBase();
-  return { ok: result.ok, error: result.error };
+/**
+ * Kelola pengguna adalah wewenang owner. Admin boleh input data harian,
+ * tapi tidak boleh menambah, menonaktifkan, atau menghapus akun.
+ */
+async function requireOwner(): Promise<{
+  ok: boolean;
+  error?: string;
+  userId?: string;
+}> {
+  const result = await requireOwnerBase();
+  return { ok: result.ok, error: result.error, userId: result.userId };
 }
 
 // ---------------------------------------------------------------------------
@@ -124,7 +132,7 @@ export async function listUsers(): Promise<
     created_at: string;
   }[]
 > {
-  const auth = await requireAdmin();
+  const auth = await requireOwner();
   if (!auth.ok) return [];
 
   const admin = createAdminClient();
@@ -148,10 +156,10 @@ export async function listUsers(): Promise<
 export async function addUser(
   email: string,
   password: string,
-  role: "admin" | "viewer" = "admin"
+  role: UserRole = "admin"
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    const auth = await requireAdmin();
+    const auth = await requireOwner();
     if (!auth.ok) return { success: false, error: auth.error };
 
     const admin = createAdminClient();
@@ -208,8 +216,11 @@ export async function toggleUserActive(
   isActive: boolean
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    const auth = await requireAdmin();
+    const auth = await requireOwner();
     if (!auth.ok) return { success: false, error: auth.error };
+    if (auth.userId === userId) {
+      return { success: false, error: "Tidak bisa menonaktifkan akun sendiri." };
+    }
 
     const admin = createAdminClient();
     const { error } = await admin
@@ -236,11 +247,14 @@ export async function toggleUserActive(
 
 export async function changeUserRole(
   userId: string,
-  role: "admin" | "viewer"
+  role: UserRole
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    const auth = await requireAdmin();
+    const auth = await requireOwner();
     if (!auth.ok) return { success: false, error: auth.error };
+    if (auth.userId === userId) {
+      return { success: false, error: "Tidak bisa mengubah role sendiri." };
+    }
 
     const admin = createAdminClient();
     const { error } = await admin
@@ -317,8 +331,11 @@ export async function deleteUser(
   userId: string
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    const auth = await requireAdmin();
+    const auth = await requireOwner();
     if (!auth.ok) return { success: false, error: auth.error };
+    if (auth.userId === userId) {
+      return { success: false, error: "Tidak bisa menghapus akun sendiri." };
+    }
 
     const admin = createAdminClient();
 

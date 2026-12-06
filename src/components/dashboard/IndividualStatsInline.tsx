@@ -129,9 +129,9 @@ export default function IndividualStatsInline({
 
   return (
     <div className="card p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-border pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
         <div>
-          <h2 className="font-display text-sm font-bold uppercase tracking-wide text-foreground">
+          <h2 className="text-[13px] font-semibold text-foreground">
             Rekap Kehadiran per Siswa
           </h2>
           <p className="text-xs text-muted">
@@ -139,18 +139,18 @@ export default function IndividualStatsInline({
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-muted">
+          <span className="eyebrow text-muted">
             {showCurrentClass ? "Kelas Sekarang" : "Kelas Saat Presensi"}
           </span>
           <button
             onClick={() => setShowCurrentClass(!showCurrentClass)}
-            className={`relative h-6 w-11 rounded-full border-2 transition-colors ${
+            className={`relative h-6 w-11 rounded-full border transition-colors ${
               showCurrentClass ? "border-accent bg-accent" : "border-border bg-surface-2"
             }`}
             title="Toggle kelas sekarang vs kelas saat presensi"
           >
             <span
-              className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${
+              className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-colors ${
                 showCurrentClass ? "left-[22px]" : "left-0.5"
               }`}
             />
@@ -177,7 +177,7 @@ export default function IndividualStatsInline({
               <th className="sticky left-[200px] z-10 bg-surface">Gen</th>
               {sortedDates.map((d) => (
                 <th key={d} className="text-center min-w-[70px]">
-                  <span className="block text-[10px] font-bold text-muted">{d}</span>
+                  <span className="block text-[10px] font-semibold text-muted">{d}</span>
                 </th>
               ))}
               <th className="text-center">Hadir</th>
@@ -201,22 +201,22 @@ export default function IndividualStatsInline({
                 </td>
                 <td className="sticky left-[120px] z-10 bg-surface text-muted text-xs">{s.kelas}</td>
                 <td className="sticky left-[200px] z-10 bg-surface">
-                  <span className={`badge font-bold text-[10px] ${getGenBadgeColor(s.gen)}`}>
+                  <span className={`badge font-semibold text-[10px] ${getGenBadgeColor(s.gen)}`}>
                     {s.gen}
                   </span>
                 </td>
                 {sortedDates.map((d) => {
                   const status = s.dateStatus.get(d);
                   const colors: Record<string, string> = {
-                    Hadir: "bg-emerald-500 text-white",
-                    Sakit: "bg-amber-400 text-white",
-                    Izin: "bg-accent text-white",
+                    Hadir: "bg-present text-present",
+                    Sakit: "bg-warn text-warn",
+                    Izin: "bg-accent text-on-accent",
                     Alfa: "bg-danger text-white",
                   };
                   return (
                     <td key={d} className="text-center">
                       {status ? (
-                        <span className={`inline-block h-6 min-w-[28px] rounded text-[10px] font-bold leading-6 ${colors[status] || "bg-border text-muted"}`}>
+                        <span className={`inline-block h-6 min-w-[28px] rounded text-[10px] font-semibold leading-6 ${colors[status] || "bg-border text-muted"}`}>
                           {status === "Hadir" ? "H" : status === "Sakit" ? "S" : status === "Izin" ? "I" : "A"}
                         </span>
                       ) : (
@@ -225,12 +225,12 @@ export default function IndividualStatsInline({
                     </td>
                   );
                 })}
-                <td className="text-center text-emerald-600 dark:text-emerald-300 font-semibold tabular-nums">{s.hadir}</td>
+                <td className="text-center text-present font-semibold tabular-nums">{s.hadir}</td>
                 <td className="text-center text-danger tabular-nums">{s.absen}</td>
                 <td className="text-center">
-                  <span className={`text-xs font-bold tabular-nums ${
-                    s.rate >= 80 ? "text-emerald-600 dark:text-emerald-300"
-                    : s.rate >= 60 ? "text-amber-600 dark:text-amber-300"
+                  <span className={`text-xs font-semibold tabular-nums ${
+                    s.rate >= 80 ? "text-present"
+                    : s.rate >= 60 ? "text-warn"
                     : "text-danger"
                   }`}>
                     {s.rate}%
@@ -244,9 +244,9 @@ export default function IndividualStatsInline({
 
       {/* Legend */}
       <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-border pt-3">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-muted">Keterangan:</span>
-        <span className="flex items-center gap-1 text-xs"><span className="inline-block h-3 w-3 rounded bg-emerald-500" /> H = Hadir</span>
-        <span className="flex items-center gap-1 text-xs"><span className="inline-block h-3 w-3 rounded bg-amber-400" /> S = Sakit</span>
+        <span className="eyebrow text-muted">Keterangan:</span>
+        <span className="flex items-center gap-1 text-xs"><span className="inline-block h-3 w-3 rounded bg-present" /> H = Hadir</span>
+        <span className="flex items-center gap-1 text-xs"><span className="inline-block h-3 w-3 rounded bg-warn" /> S = Sakit</span>
         <span className="flex items-center gap-1 text-xs"><span className="inline-block h-3 w-3 rounded bg-accent" /> I = Izin</span>
         <span className="flex items-center gap-1 text-xs"><span className="inline-block h-3 w-3 rounded bg-danger" /> A = Alfa</span>
         <span className="flex items-center gap-1 text-xs"><span className="inline-block h-3 w-3 rounded bg-border/30" /> — = Tidak ada data</span>

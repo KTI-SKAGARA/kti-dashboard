@@ -46,10 +46,10 @@ export default function KasTable({ payments, loading }: Props) {
         return (
           <div key={bt} className="card overflow-hidden">
             <div className="flex items-center justify-between border-b border-border bg-surface-2 px-4 py-2">
-              <span className="text-xs font-bold uppercase tracking-wide text-foreground">
+              <span className="text-[12px] font-semibold text-foreground">
                 {bt}
               </span>
-              <span className="font-mono text-xs font-bold text-accent">
+              <span className="font-mono text-xs font-semibold text-accent">
                 {formatRupiah(total)}
               </span>
             </div>

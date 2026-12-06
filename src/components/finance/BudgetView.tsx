@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Plus, Trash2, Loader2 } from "lucide-react";
+import { useUserRole } from "@/hooks/useUserRole";
+import { canDelete } from "@/lib/roles";
 import type { Budget, ExpenseCategory } from "@/types/finance";
 import { formatRupiah } from "@/lib/utils";
 
@@ -26,6 +28,7 @@ export default function BudgetView({
   const [addCatId, setAddCatId] = useState("");
   const [addTarget, setAddTarget] = useState("");
   const [adding, setAdding] = useState(false);
+  const bolehHapus = canDelete(useUserRole());
 
   const selectedCatId = addCatId || (categories.length > 0 ? categories[0].id : "");
 
@@ -108,17 +111,19 @@ export default function BudgetView({
                       <span className="ml-2 text-[10px] text-muted">{b.catatan}</span>
                     )}
                   </div>
-                  <button
-                    onClick={() => onDelete(b.id)}
-                    className="rounded p-1 hover:bg-red-50"
-                    title="Hapus"
-                  >
-                    <Trash2 className="h-3.5 w-3.5 text-red-500" />
-                  </button>
+                  {bolehHapus && (
+                    <button
+                      onClick={() => onDelete(b.id)}
+                      className="rounded p-1 text-danger hover:bg-danger/10"
+                      title="Hapus"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  )}
                 </div>
 
                 <div className="mt-2 flex items-baseline gap-2 text-xs">
-                  <span className={over ? "font-bold text-red-600" : "text-foreground"}>
+                  <span className={over ? "font-semibold text-danger" : "text-foreground"}>
                     {formatRupiah(spent)}
                   </span>
                   <span className="text-muted">/</span>
@@ -127,8 +132,8 @@ export default function BudgetView({
 
                 <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-surface-2">
                   <div
-                    className={`h-full rounded-full transition-all ${
-                      over ? "bg-red-500" : pct > 80 ? "bg-amber-500" : "bg-accent"
+                    className={`h-full rounded-full transition-colors ${
+                      over ? "bg-danger/100" : pct > 80 ? "bg-warn" : "bg-accent"
                     }`}
                     style={{ width: `${pct}%` }}
                   />

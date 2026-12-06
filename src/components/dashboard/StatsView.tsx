@@ -11,7 +11,6 @@ import {
 import {
   Table as TableIcon,
   Eye,
-  Coins,
   CheckCircle2,
   AlertTriangle,
 } from "lucide-react";
@@ -91,60 +90,60 @@ export default memo(function StatsView({
     <div className="mt-5 space-y-5">
       {/* Header detail if date filtered */}
       {hasDateFilter && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-accent bg-accent/10 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-l-2 border-accent bg-surface-2/60 py-3 pl-3.5 pr-3">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-accent">
-              {isSingleDate ? "Statistik Presensi Harian" : "Statistik Presensi Rentang Tanggal"}
+            <p className="eyebrow">
+              {isSingleDate ? "Presensi harian" : "Presensi rentang tanggal"}
             </p>
-            <h2 className="text-base font-extrabold text-foreground">
-              Tanggal: {dateRangeLabel}
+            <h2 className="mt-0.5 text-sm font-semibold text-foreground">
+              {dateRangeLabel}
             </h2>
           </div>
           <button
             onClick={() =>
               setFilters((f) => ({ ...f, tanggalFrom: "", tanggalTo: "" }))
             }
-            className="btn btn-secondary min-h-[44px] px-3 py-1.5 text-xs font-bold"
+            className="btn btn-secondary min-h-[44px] px-3 py-1.5 text-xs font-semibold"
           >
-            Lihat Semua Tanggal
+            Semua tanggal
           </button>
         </div>
       )}
 
-      {/* Quick Summary Cards — 100% Statistik Kehadiran */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {/* Ringkasan: strip bergaris, bukan empat kotak terpisah */}
+      <div className="grid grid-cols-2 divide-x divide-y divide-border border-y border-border sm:grid-cols-4 sm:divide-y-0">
         <StatCard
-          label="Total Catatan"
+          label="Total catatan"
           value={stats.totalRecords}
           subtext="Catatan presensi"
         />
         <StatCard
-          label="Siswa Hadir"
+          label="Siswa hadir"
           value={stats.hadirCount}
           subtext={`${stats.attendanceRate}% dari total`}
         />
         <StatCard
-          label="Tingkat Hadir"
+          label="Tingkat hadir"
           value={`${stats.attendanceRate}%`}
           subtext={
             stats.attendanceRate >= 85
-              ? "Sangat Baik"
+              ? "Sangat baik"
               : stats.attendanceRate >= 70
-              ? "Cukup Baik"
-              : "Perlu Perhatian"
+              ? "Cukup baik"
+              : "Perlu perhatian"
           }
         />
         <StatCard
-          label="Tidak Hadir"
+          label="Tidak hadir"
           value={totalTidakHadir}
-          subtext={`S: ${stats.sakitCount} • I: ${stats.izinCount} • A: ${stats.alfaCount}`}
+          subtext={`S ${stats.sakitCount} · I ${stats.izinCount} · A ${stats.alfaCount}`}
         />
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* Distribusi Kehadiran */}
         <div className="card p-5">
-          <h2 className="font-display text-sm font-bold uppercase tracking-wide text-foreground">
+          <h2 className="text-[13px] font-semibold text-foreground">
             Distribusi Kehadiran {hasDateFilter ? `(${dateRangeLabel})` : ""}
           </h2>
           {stats.totalRecords === 0 ? (
@@ -155,13 +154,13 @@ export default memo(function StatsView({
                 label="Hadir"
                 count={stats.hadirCount}
                 total={stats.totalRecords}
-                fillClass="bg-emerald-500"
+                fillClass="bg-present"
               />
               <ProgressBarRow
                 label="Sakit"
                 count={stats.sakitCount}
                 total={stats.totalRecords}
-                fillClass="bg-amber-400"
+                fillClass="bg-warn"
               />
               <ProgressBarRow
                 label="Izin"
@@ -179,86 +178,70 @@ export default memo(function StatsView({
           )}
         </div>
 
-        {/* Ringkasan Kedisiplinan & Callout Kas */}
-        <div className="card p-5 flex flex-col justify-between">
-          <div>
-            <h2 className="font-display text-sm font-bold uppercase tracking-wide text-foreground">
-              Evaluasi Kedisiplinan Presensi
-            </h2>
-            <div className="mt-4 rounded-xl border border-border/80 bg-surface-alt/50 p-4">
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-bold uppercase tracking-wide text-foreground flex items-center gap-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                  Persentase Kehadiran Efektif
-                </p>
-                <span className="text-base font-extrabold text-foreground tabular-nums">
-                  {stats.attendanceRate}%
-                </span>
-              </div>
-              <div className="mt-2.5 h-2.5 w-full rounded-full bg-border overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-accent to-accent-2 transition-all duration-500"
-                  style={{ width: `${stats.attendanceRate}%` }}
-                />
-              </div>
-            </div>
+        {/* Kedisiplinan: satu blok, dipisah garis — bukan kartu di dalam kartu */}
+        <div className="card flex flex-col p-5">
+          <h2 className="text-[13px] font-semibold text-foreground">
+            Evaluasi Kedisiplinan Presensi
+          </h2>
 
-            <div className="mt-3 grid grid-cols-2 gap-3">
-              <div className="rounded-xl border border-border/70 bg-surface-alt/40 p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-danger flex items-center gap-1">
-                  <AlertTriangle className="h-3 w-3" />
-                  Alfa (Tanpa Ket.)
-                </p>
-                <p className="mt-1 font-mono text-lg font-bold text-foreground">
-                  {stats.alfaCount} <span className="text-xs font-normal text-muted">({alfaRate}%)</span>
-                </p>
-              </div>
-              <div className="rounded-xl border border-border/70 bg-surface-alt/40 p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                  Izin &amp; Sakit
-                </p>
-                <p className="mt-1 font-mono text-lg font-bold text-foreground">
-                  {stats.sakitCount + stats.izinCount} <span className="text-xs font-normal text-muted">({izinSakitRate}%)</span>
-                </p>
-              </div>
-            </div>
+          <div className="mt-3 flex items-baseline justify-between border-b border-border pb-2.5">
+            <span className="eyebrow flex items-center gap-1.5">
+              <CheckCircle2 className="h-3.5 w-3.5 text-present" strokeWidth={1.75} />
+              Kehadiran efektif
+            </span>
+            <span className="num text-base font-semibold text-foreground">
+              {stats.attendanceRate}%
+            </span>
+          </div>
+          <div className="mt-2.5 h-1.5 w-full bg-border">
+            <div
+              className="h-full bg-present"
+              style={{ width: `${stats.attendanceRate}%` }}
+            />
           </div>
 
-          {/* Callout to Kas Siswa */}
-          <div className="mt-4 rounded-xl border border-amber-500/20 bg-amber-500/5 p-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
-                  <Coins className="h-4 w-4" />
-                </span>
-                <div>
-                  <p className="text-xs font-bold text-foreground">
-                    Statistik &amp; Manajemen Kas Dipisahkan
-                  </p>
-                  <p className="text-[11px] text-muted">
-                    Total kas terkumpul, tunggakan, dan saldo alihan ada di tab terpisah.
-                  </p>
-                </div>
-              </div>
-              {onOpenKasMode && (
-                <button
-                  onClick={onOpenKasMode}
-                  className="btn btn-secondary min-h-[36px] px-3 py-1.5 text-xs font-bold text-foreground hover:text-accent"
-                >
-                  Buka Tab Kas Siswa →
-                </button>
-              )}
+          <dl className="mt-3 divide-y divide-border">
+            <div className="flex items-baseline justify-between gap-3 py-2">
+              <dt className="eyebrow flex items-center gap-1 text-danger">
+                <AlertTriangle className="h-3 w-3" strokeWidth={1.75} />
+                Alfa, tanpa keterangan
+              </dt>
+              <dd className="num shrink-0 text-sm font-semibold text-foreground">
+                {stats.alfaCount} <span className="text-muted">({alfaRate}%)</span>
+              </dd>
             </div>
+            <div className="flex items-baseline justify-between gap-3 py-2">
+              <dt className="eyebrow">Izin &amp; sakit</dt>
+              <dd className="num shrink-0 text-sm font-semibold text-foreground">
+                {stats.sakitCount + stats.izinCount}{" "}
+                <span className="text-muted">({izinSakitRate}%)</span>
+              </dd>
+            </div>
+          </dl>
+
+          <div className="mt-auto flex flex-wrap items-end justify-between gap-3 border-t border-border pt-3">
+            <p className="max-w-[26ch] text-[11.5px] leading-relaxed text-muted">
+              Tunggakan dan saldo alihan ada di tab kas siswa.
+            </p>
+            {onOpenKasMode && (
+              <button
+                onClick={onOpenKasMode}
+                className="btn btn-secondary min-h-[40px] px-3 py-1.5 text-xs"
+              >
+                Buka tab kas siswa
+              </button>
+            )}
           </div>
         </div>
+
       </div>
 
       {/* If single date is filtered, show direct list of students on that date */}
       {isSingleDate ? (
         <div className="card p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-border pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
             <div>
-              <h2 className="font-display text-sm font-bold uppercase tracking-wide text-foreground">
+              <h2 className="text-[13px] font-semibold text-foreground">
                 Daftar Siswa pada {formatTanggalIndo(parseISOTanggal(filters.tanggalFrom))}
               </h2>
               <p className="text-xs text-muted">
@@ -267,7 +250,7 @@ export default memo(function StatsView({
             </div>
             <button
               onClick={onOpenTableMode}
-              className="btn btn-secondary min-h-[44px] px-3 py-1.5 text-xs font-bold"
+              className="btn btn-secondary min-h-[44px] px-3 py-1.5 text-xs font-semibold"
             >
               <TableIcon className="h-3.5 w-3.5" />
               Buka di Mode Tabel
@@ -306,7 +289,7 @@ export default memo(function StatsView({
                     </td>
                     <td>
                       <span
-                        className={`badge font-bold ${getGenBadgeColor(
+                        className={`badge font-semibold ${getGenBadgeColor(
                           r._gen
                         )}`}
                       >
@@ -322,9 +305,9 @@ export default memo(function StatsView({
       ) : (
         /* Daily meeting dates breakdown table */
         <div className="card p-5">
-          <div className="flex items-center justify-between border-b-2 border-border pb-3">
+          <div className="flex items-center justify-between border-b border-border pb-3">
             <div>
-              <h2 className="font-display text-sm font-bold uppercase tracking-wide text-foreground">
+              <h2 className="text-[13px] font-semibold text-foreground">
                 Rekap Presensi Harian (Riwayat Pertemuan)
               </h2>
               <p className="text-xs text-muted">
@@ -358,7 +341,7 @@ export default memo(function StatsView({
                     const rate = ds.total > 0 ? Math.round((ds.hadir / ds.total) * 1000) / 10 : 0;
                     return (
                       <tr key={ds.tanggal}>
-                        <td className="font-bold text-foreground">
+                        <td className="font-semibold text-foreground">
                           {formatTanggalIndo(ds.tanggal)} ({ds.tanggal})
                         </td>
                         <td>
@@ -366,7 +349,7 @@ export default memo(function StatsView({
                             {Array.from(ds.gens).map((g) => (
                               <span
                                 key={g}
-                                className={`badge font-bold ${getGenBadgeColor(
+                                className={`badge font-semibold ${getGenBadgeColor(
                                   g
                                 )}`}
                               >
@@ -378,16 +361,16 @@ export default memo(function StatsView({
                         <td className="text-foreground font-semibold tabular-nums">
                           {ds.total}
                         </td>
-                        <td className="text-emerald-600 dark:text-emerald-300 font-semibold tabular-nums">
+                        <td className="text-present font-semibold tabular-nums">
                           {ds.hadir}
                         </td>
-                        <td className="text-amber-600 dark:text-amber-300 tabular-nums">
+                        <td className="text-warn tabular-nums">
                           {ds.sakit}
                         </td>
                         <td className="text-accent tabular-nums">{ds.izin}</td>
                         <td className="text-danger tabular-nums">{ds.alfa}</td>
-                        <td className="text-right font-bold tabular-nums">
-                          <span className={rate >= 80 ? "text-emerald-600 dark:text-emerald-400" : rate >= 65 ? "text-amber-600 dark:text-amber-400" : "text-danger"}>
+                        <td className="text-right font-semibold tabular-nums">
+                          <span className={rate >= 80 ? "text-present" : rate >= 65 ? "text-warn" : "text-danger"}>
                             {rate}%
                           </span>
                         </td>
@@ -401,7 +384,7 @@ export default memo(function StatsView({
                                 tanggalTo: iso || "",
                               }));
                             }}
-                            className="btn btn-secondary min-h-[44px] px-2.5 py-1 text-xs font-bold"
+                            className="btn btn-secondary min-h-[44px] px-2.5 py-1 text-xs font-semibold"
                             title={`Filter data presensi tanggal ${ds.tanggal}`}
                           >
                             <Eye className="h-3.5 w-3.5" />
@@ -420,7 +403,7 @@ export default memo(function StatsView({
 
       {/* Class summaries */}
       <div className="card p-5">
-        <h2 className="font-display text-sm font-bold uppercase tracking-wide text-foreground">
+        <h2 className="text-[13px] font-semibold text-foreground">
           Rekap Kehadiran per Kelas
         </h2>
         {stats.classSummaries.length === 0 ? (
@@ -446,8 +429,8 @@ export default memo(function StatsView({
                       <td className="font-medium text-foreground">{cs.kelas}</td>
                       <td className="text-muted tabular-nums">{cs.totalRecords}</td>
                       <td className="text-muted tabular-nums">{cs.hadirCount}</td>
-                      <td className="font-bold tabular-nums">
-                        <span className={rate >= 80 ? "text-emerald-600 dark:text-emerald-400" : rate >= 65 ? "text-amber-600 dark:text-amber-400" : "text-danger"}>
+                      <td className="font-semibold tabular-nums">
+                        <span className={rate >= 80 ? "text-present" : rate >= 65 ? "text-warn" : "text-danger"}>
                           {rate}%
                         </span>
                       </td>
@@ -462,7 +445,7 @@ export default memo(function StatsView({
 
       {filters.gen === "semua" && genSummaries.length > 0 && (
         <div className="card p-5">
-          <h2 className="font-display text-sm font-bold uppercase tracking-wide text-foreground">
+          <h2 className="text-[13px] font-semibold text-foreground">
             Rekap Kehadiran per Gen
           </h2>
           <div className="mt-3 overflow-x-auto">
@@ -484,23 +467,23 @@ export default memo(function StatsView({
                   return (
                     <tr key={gs.gen} className={gs.isLulus ? "opacity-60" : ""}>
                       <td className="font-medium text-foreground">
-                        <span className="font-display font-extrabold">Gen {gs.gen}</span>
+                        <span className="font-semibold">Gen {gs.gen}</span>
                       </td>
                       <td>
                         {gs.isLulus ? (
-                          <span className="badge border-amber-400/40 bg-amber-400/15 text-amber-600 dark:text-amber-300">
+                          <span className="badge border-warn/40 bg-warn/15 text-warn">
                             Lulus
                           </span>
                         ) : (
-                          <span className="badge border-emerald-500/40 bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">
+                          <span className="badge border-present/40 bg-present/15 text-present">
                             Aktif
                           </span>
                         )}
                       </td>
                       <td className="text-muted tabular-nums">{gs.total}</td>
                       <td className="text-muted tabular-nums">{gs.hadir}</td>
-                      <td className="font-bold tabular-nums">
-                        <span className={rate >= 80 ? "text-emerald-600 dark:text-emerald-400" : rate >= 65 ? "text-amber-600 dark:text-amber-400" : "text-danger"}>
+                      <td className="font-semibold tabular-nums">
+                        <span className={rate >= 80 ? "text-present" : rate >= 65 ? "text-warn" : "text-danger"}>
                           {rate}%
                         </span>
                       </td>

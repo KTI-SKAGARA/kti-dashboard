@@ -17,7 +17,7 @@ export default function MonthlyReportView({ report, loading }: Props) {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-10">
-        <div className="h-5 w-5 animate-spin rounded-full border-2 border-accent border-t-transparent" />
+        <div className="h-5 w-5 animate-spin rounded-full border border-accent border-t-transparent" />
       </div>
     );
   }
@@ -51,30 +51,30 @@ export default function MonthlyReportView({ report, loading }: Props) {
         {/* Summary cards */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="card p-4 text-center">
-            <TrendingUp className="mx-auto mb-1 h-4 w-4 text-emerald-500" />
-            <p className="text-[10px] font-bold uppercase text-muted">Pemasukan</p>
-            <p className="mt-0.5 font-display text-sm font-bold text-emerald-600">
+            <TrendingUp className="mx-auto mb-1 h-4 w-4 text-present" />
+            <p className="eyebrow text-muted">Pemasukan</p>
+            <p className="mt-0.5 text-sm font-semibold text-present">
               {formatRupiah(report.income)}
             </p>
           </div>
           <div className="card p-4 text-center">
-            <TrendingDown className="mx-auto mb-1 h-4 w-4 text-red-500" />
-            <p className="text-[10px] font-bold uppercase text-muted">Pengeluaran</p>
-            <p className="mt-0.5 font-display text-sm font-bold text-red-600">
+            <TrendingDown className="mx-auto mb-1 h-4 w-4 text-danger" />
+            <p className="eyebrow text-muted">Pengeluaran</p>
+            <p className="mt-0.5 text-sm font-semibold text-danger">
               {formatRupiah(report.expenses)}
             </p>
           </div>
           <div className="card p-4 text-center">
             <Wallet className="mx-auto mb-1 h-4 w-4 text-accent" />
-            <p className="text-[10px] font-bold uppercase text-muted">Saldo</p>
-            <p className={`mt-0.5 font-display text-sm font-bold ${report.balance >= 0 ? "text-accent" : "text-red-600"}`}>
+            <p className="eyebrow text-muted">Saldo</p>
+            <p className={`mt-0.5 text-sm font-semibold ${report.balance >= 0 ? "text-accent" : "text-danger"}`}>
               {formatRupiah(report.balance)}
             </p>
           </div>
           <div className="card p-4 text-center">
-            <Users className="mx-auto mb-1 h-4 w-4 text-blue-500" />
-            <p className="text-[10px] font-bold uppercase text-muted">Presensi</p>
-            <p className="mt-0.5 font-display text-sm font-bold text-foreground">
+            <Users className="mx-auto mb-1 h-4 w-4 text-info" />
+            <p className="eyebrow text-muted">Presensi</p>
+            <p className="mt-0.5 text-sm font-semibold text-foreground">
               {report.attendanceCount}
             </p>
           </div>
@@ -83,7 +83,7 @@ export default function MonthlyReportView({ report, loading }: Props) {
         {/* Expense breakdown */}
         {report.expenseBreakdown.length > 0 && (
           <div className="card p-5">
-            <h3 className="font-display text-xs font-bold uppercase tracking-wide text-foreground">
+            <h3 className="text-[12px] font-semibold text-foreground">
               Breakdown Pengeluaran
             </h3>
             <div className="mt-3 space-y-2">
